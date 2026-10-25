@@ -1,5 +1,26 @@
 # Protótipo de Jogo de Plataforma 2D em Python
 
+## Versao alfa 0.003
+
+Recursos incluidos:
+
+- editor visual de fases com JSON;
+- itens configuraveis, incluindo moeda, osso, poop e espinho;
+- energia individual para os tres personagens;
+- itens de dano, como espinhos e cocozinho;
+- itens que recuperam vida;
+- nuvens moveis em camadas frente e tras;
+- moitas decorativas anexadas a plataformas;
+- texturas com repeticao, esticamento, escala e rotacao;
+- parallax de tres camadas com ceu, montanha e floresta em velocidades diferentes.
+
+Pendencias conhecidas:
+
+- polimento geral;
+- correcao de bugs;
+- acionamento de efeitos sonoros;
+- refazer os sprites dos personagens principais.
+
 Este protótipo usa Pygame e traz uma base simples para evoluir um jogo estilo Mario Bros:
 
 - personagem usando a imagem `dog_character.png`;

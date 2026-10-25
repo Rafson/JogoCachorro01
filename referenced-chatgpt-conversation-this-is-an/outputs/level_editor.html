@@ -44,9 +44,9 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr) 300px;
       gap: 18px;
-      padding: 18px;
-      max-width: 1500px;
-      margin: auto;
+      padding: 18px 18px 18px 0;
+      width: 100%;
+      margin: 0;
     }
 
     .workspace, .sidebar {
@@ -89,7 +89,7 @@
 
     .canvas-wrap {
       overflow: auto;
-      padding: 20px;
+      padding: 20px 20px 20px 0;
       background: #dce5e9;
     }
 
@@ -137,6 +137,53 @@
       border: 1px solid #102f59;
     }
 
+    .cloud {
+      min-width: 40px;
+      min-height: 24px;
+      border: 1px solid #9eb8cc;
+      border-radius: 18px;
+      background: white;
+      box-shadow: 14px -8px 0 -3px white, 28px 0 0 -4px white;
+      opacity: .85;
+    }
+
+    .bush {
+      min-width: 32px;
+      min-height: 20px;
+      border: 1px solid #27633a;
+      border-radius: 50% 50% 18% 18%;
+      background: #438a4b;
+      box-shadow: 16px -8px 0 -3px #55a95b, 32px 0 0 -4px #34753c;
+    }
+
+    .collision-card { padding: 10px; border: 2px solid var(--line); border-radius: 6px; }
+    .collision-card.blue { border-color: #2882ff; }
+    .collision-card.red { border-color: #eb4641; }
+    .collision-card.green { border-color: #3caf50; }
+    .collision-card strong { display: block; margin-bottom: 8px; font-size: 13px; }
+    #characters-tab .collision-card { display: none; }
+    #characters-tab .collision-card.active { display: block; }
+
+    .element.has-image {
+      overflow: hidden;
+    }
+
+    .element.has-image::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background-image: var(--texture);
+      background-position: 0 0;
+      background-repeat: var(--texture-repeat);
+      background-size: var(--texture-size);
+      background-origin: border-box;
+      background-clip: border-box;
+      transform: rotate(var(--texture-rotation));
+      transform-origin: center;
+    }
+
     .item {
       width: 22px;
       height: 22px;
@@ -144,6 +191,13 @@
       background: var(--item);
       border: 2px solid #bd9011;
       box-shadow: inset 4px 3px #fff09b;
+    }
+
+    .item.has-image {
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      background: transparent;
     }
 
     .player-spawn, .level-end {
@@ -184,6 +238,9 @@
     .properties { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .properties label { display: grid; gap: 4px; color: var(--muted); font-size: 12px; }
     .properties input { width: 100%; padding: 7px; border: 1px solid var(--line); border-radius: 4px; }
+    .texture-picker { display: flex; gap: 6px; }
+    .texture-picker input { min-width: 0; }
+    .texture-picker button { flex: 0 0 auto; }
     .properties .wide { grid-column: 1 / -1; }
     .empty { color: var(--muted); font-size: 13px; }
 
@@ -201,6 +258,24 @@
 
     .status { min-height: 20px; margin-top: 8px; color: #28743b; font-size: 12px; }
 
+    .tabs { display: flex; border-bottom: 1px solid var(--line); background: var(--panel); }
+    .tab-button { flex: 1; border: 0; border-radius: 0; background: transparent; }
+    .tab-button.active { color: white; background: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .main-tab-panel { display: none; }
+    .main-tab-panel.active { display: block; }
+    .main-tab-button { flex: 1; border: 0; border-radius: 0; background: transparent; }
+    .main-tab-button.active, .character-select.active { color: white; background: var(--accent); }
+    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .subtab-button { flex: 1; min-height: 32px; padding: 6px; font-size: 12px; }
+    .subtab-button.active { color: white; border-color: var(--accent); background: var(--accent); }
+    .subtab-panel { display: none; }
+    .subtab-panel.active { display: block; }
+    .object-controls { gap: 8px; }
+    .subtab-panel.object-controls.active { display: grid; }
+    .object-controls button { width: 100%; }
+
     @media (max-width: 900px) {
       .layout { grid-template-columns: 1fr; }
       .sidebar { order: -1; }
@@ -214,48 +289,30 @@
       <h1>Editor visual da fase</h1>
       <p>Arraste plataformas e itens. As coordenadas sao medidas em pixels do mundo do jogo.</p>
     </div>
-    <button id="reset-button">Restaurar fase atual</button>
   </header>
 
   <main class="layout">
     <section class="workspace">
-      <div class="toolbar">
-        <button id="add-platform" class="primary">+ Plataforma</button>
-        <button id="add-moving-platform">+ Plataforma Móvel</button>
-        <button id="add-item">+ Item</button>
-        <button id="add-spawn">Posicao inicial</button>
-        <button id="add-end">Final da tela</button>
-        <button id="add-player">+ Personagem 1</button>
-        <button id="add-enemy">+ Personagem 2</button>
-        <button id="add-npc">+ Personagem 3</button>
-        <button id="add-all-characters">+ 3 personagens</button>
-        <button id="delete-selected" class="danger">Excluir selecionado</button>
-        <span class="spacer"></span>
-        <label class="hint">Grade:
-          <select id="grid-size">
-            <option value="1">Livre</option>
-            <option value="10">10 px</option>
-            <option value="20" selected>20 px</option>
-            <option value="40">40 px</option>
-          </select>
-        </label>
-      </div>
       <div class="canvas-wrap">
         <div id="stage"><span class="stage-label"></span></div>
       </div>
     </section>
 
     <aside class="sidebar">
-      <section>
-        <h2>Tamanho total do mundo</h2>
-        <div class="properties">
-          <label>Largura<input id="world-width" type="number" min="320" step="20"></label>
-          <label>Altura<input id="world-height" type="number" min="240" step="20"></label>
-        </div>
-        <p class="hint" style="margin-top:8px">Define o comprimento horizontal e vertical da fase.</p>
-      </section>
-      <section>
-        <h2>Elemento selecionado</h2>
+      <nav class="tabs" aria-label="Painel lateral">
+        <button class="main-tab-button active" data-main-tab="game-tab">Jogo</button>
+        <button class="main-tab-button" data-main-tab="characters-tab">Personagens</button>
+      </nav>
+      <button id="side-delete-selected" class="danger" hidden>Excluir selecionado</button>
+      <section id="game-tab" class="main-tab-panel active">
+      <nav class="tabs" aria-label="Opcoes do jogo">
+        <button class="tab-button active" data-tab="element-tab">Elemento</button>
+        <button class="tab-button" data-tab="json-tab">Json</button>
+        <button class="tab-button" data-tab="objects-tab">Objetos</button>
+        <button class="tab-button" data-tab="screen-tab">Tela</button>
+      </nav>
+      <section id="element-tab" class="tab-panel active">
+        <h2>Elemento</h2>
         <div id="empty-properties" class="empty">Clique em uma plataforma ou item para editar.</div>
         <div id="properties" class="properties" hidden>
           <label>Tipo<input id="property-type" disabled></label>
@@ -264,17 +321,36 @@
           <label>Y<input id="property-y" type="number"></label>
           <label id="width-field">Largura<input id="property-width" type="number" min="1"></label>
           <label id="height-field">Altura<input id="property-height" type="number" min="1"></label>
+          <label id="points-field">Pontos<input id="property-points" type="number" min="0" step="1"></label>
+          <div id="item-effects-field" class="wide properties">
+            <label class="wide"><span><input id="property-consumable" type="checkbox"> Consumivel</span></label>
+            <label><span><input id="property-add-points-enabled" type="checkbox"> Incrementa pontos</span><input id="property-add-points" type="number" min="0" step="1"></label>
+            <label><span><input id="property-add-health-enabled" type="checkbox"> Incrementa vida</span><input id="property-add-health" type="number" min="0" step="1"></label>
+            <label><span><input id="property-remove-points-enabled" type="checkbox"> Tira pontos</span><input id="property-remove-points" type="number" min="0" step="1"></label>
+            <label><span><input id="property-remove-health-enabled" type="checkbox"> Tira vida</span><input id="property-remove-health" type="number" min="0" step="1"></label>
+          </div>
+          <label class="wide">Textura
+            <span class="texture-picker">
+              <input id="property-image" placeholder="assets/imagem.png">
+              <button id="browse-texture" type="button">Procurar</button>
+            </span>
+            <input id="texture-file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+          </label>
+          <label class="wide">Modo da textura<select id="property-texture-mode"><option value="stretch">Esticar</option><option value="repeat">Repetir</option><option value="stretch_horizontal">Esticar na horizontal</option><option value="stretch_vertical">Esticar na vertical</option></select></label>
+          <label>Escala X (%)<input id="property-texture-scale-x" type="number" value="100" min="1" step="1"></label>
+          <label>Escala Y (%)<input id="property-texture-scale-y" type="number" value="100" min="1" step="1"></label>
+          <label class="wide">Rotacao<input id="property-rotation" type="number" value="0" step="1"></label>
+          <label id="speed-field">Velocidade<input id="property-speed" type="number" step="0.1" min="0"></label>
+          <label id="direction-field">Direcao<select id="property-direction"><option value="right">Direita</option><option value="left">Esquerda</option></select></label>
+          <label id="layer-field">Camada<select id="property-layer"><option value="behind">Atras</option><option value="front">Na frente</option></select></label>
+          <label id="support-field" class="wide">Suporte<select id="property-support"></select></label>
         </div>
       </section>
-      <section>
-        <h2>Como usar</h2>
-        <p>Arraste um elemento com o mouse. Use as propriedades para ajustar valores exatos. Clique no espaco vazio para remover a selecao.</p>
-        <p class="hint" style="margin-top:8px">O arquivo gerado preserva o formato aceito pelo jogo em Python.</p>
-      </section>
-      <section>
-        <h2>JSON da fase</h2>
+      <section id="json-tab" class="tab-panel">
+        <h2>Json</h2>
         <button id="generate-button" class="primary">Gerar JSON</button>
         <button id="apply-json-button">Aplicar JSON</button>
+        <button id="save-json-button" class="primary">Salvar JSON</button>
         <button id="open-json-button">Abrir JSON</button>
         <input id="json-file-input" type="file" accept=".json,application/json" hidden>
         <button id="copy-button">Copiar JSON</button>
@@ -282,15 +358,93 @@
         <textarea id="json-output" spellcheck="false"></textarea>
         <div id="status" class="status">Carregando a fase...</div>
       </section>
+      <section id="objects-tab" class="tab-panel">
+        <h2>Objetos</h2>
+        <nav class="subtabs" aria-label="Categorias de objetos">
+          <button class="subtab-button active" data-subtab="platform-tab">Plataforma</button>
+          <button class="subtab-button" data-subtab="item-tab">Item</button>
+          <button class="subtab-button" data-subtab="gameplay-tab">Gameplay</button>
+          <button class="subtab-button" data-subtab="scenery-tab">Cenario</button>
+        </nav>
+        <div id="platform-tab" class="subtab-panel active object-controls">
+          <button id="side-add-platform" class="primary">+ Plataforma</button>
+          <button id="side-add-moving-platform">+ Plataforma Móvel</button>
+        </div>
+        <div id="item-tab" class="subtab-panel object-controls">
+          <button id="side-add-item">+ Moeda</button>
+          <button id="side-add-bone">+ Osso</button>
+          <button id="side-add-poop">+ Poop</button>
+          <button id="side-add-spike">+ Espinho</button>
+        </div>
+        <div id="gameplay-tab" class="subtab-panel object-controls">
+          <button id="side-add-end">Final da tela</button>
+          <button id="side-add-player">+ Personagem 1</button>
+          <button id="side-add-enemy">+ Personagem 2</button>
+          <button id="side-add-npc">+ Personagem 3</button>
+        </div>
+        <div id="scenery-tab" class="subtab-panel object-controls">
+          <button id="side-add-cloud">+ Nuvem</button>
+          <button id="side-add-bush">+ Moita</button>
+        </div>
+      </section>
+      <section id="screen-tab" class="tab-panel">
+        <h2>Tela</h2>
+        <div class="properties">
+          <label>Largura<input id="side-world-width" type="number" min="320" step="20"></label>
+          <label>Altura<input id="side-world-height" type="number" min="240" step="20"></label>
+        </div>
+        <label class="hint" style="display:block;margin-top:12px">Grade:
+          <select id="side-grid-size">
+            <option value="1">Livre</option>
+            <option value="10">10 px</option>
+            <option value="20" selected>20 px</option>
+            <option value="40">40 px</option>
+          </select>
+        </label>
+        <label class="hint" style="display:block;margin-top:12px"><input id="show-collision-boxes" type="checkbox"> Caixa de colisao</label>
+        <h3 style="margin-top:16px">Parallax</h3>
+        <div class="properties">
+          <label class="wide">Ceu<input id="parallax-1-image" placeholder="image/level01/01_ceu.png"></label>
+          <label>Fator<input id="parallax-1-factor" type="number" min="0" step="0.01"></label>
+          <span></span>
+          <label class="wide">Montanha<input id="parallax-2-image" placeholder="image/level01/02_montanha.png"></label>
+          <label>Fator<input id="parallax-2-factor" type="number" min="0" step="0.01"></label>
+          <span></span>
+          <label class="wide">Floresta<input id="parallax-3-image" placeholder="image/level01/03_floresta.png"></label>
+          <label>Fator<input id="parallax-3-factor" type="number" min="0" step="0.01"></label>
+          <span></span>
+        </div>
+      </section>
+      </section>
+      <section id="characters-tab" class="main-tab-panel">
+        <h2>Personagens</h2>
+        <div class="subtabs">
+          <button class="character-select active" data-character="1">Personagem 1</button>
+          <button class="character-select" data-character="2">Personagem 2</button>
+          <button class="character-select" data-character="3">Personagem 3</button>
+        </div>
+        <div class="collision-card blue"><strong>Personagem 1</strong><h3>Vida</h3><div class="properties"><label>Vida maxima<input id="health-1-max" type="number" min="1"></label></div><h3>Caixa de colisao</h3><div class="properties"><label>Largura<input id="collision-1-width" type="number" min="1"></label><label>Altura<input id="collision-1-height" type="number" min="1"></label></div><h3>Colisao do latido</h3><div class="properties"><label>Largura<input id="bark-1-width" type="number" min="1"></label><label>Altura<input id="bark-1-height" type="number" min="1"></label><label>Deslocamento X<input id="bark-1-offset-x" type="number" step="1"></label><label>Deslocamento Y<input id="bark-1-offset-y" type="number" step="1"></label></div></div>
+        <div class="collision-card red"><strong>Personagem 2</strong><h3>Vida</h3><div class="properties"><label>Vida maxima<input id="health-2-max" type="number" min="1"></label></div><h3>Caixa de colisao</h3><div class="properties"><label>Largura<input id="collision-2-width" type="number" min="1"></label><label>Altura<input id="collision-2-height" type="number" min="1"></label></div><h3>Colisao do latido</h3><div class="properties"><label>Largura<input id="bark-2-width" type="number" min="1"></label><label>Altura<input id="bark-2-height" type="number" min="1"></label><label>Deslocamento X<input id="bark-2-offset-x" type="number" step="1"></label><label>Deslocamento Y<input id="bark-2-offset-y" type="number" step="1"></label></div></div>
+        <div class="collision-card green"><strong>Personagem 3</strong><h3>Vida</h3><div class="properties"><label>Vida maxima<input id="health-3-max" type="number" min="1"></label></div><h3>Caixa de colisao</h3><div class="properties"><label>Largura<input id="collision-3-width" type="number" min="1"></label><label>Altura<input id="collision-3-height" type="number" min="1"></label></div><h3>Colisao do latido</h3><div class="properties"><label>Largura<input id="bark-3-width" type="number" min="1"></label><label>Altura<input id="bark-3-height" type="number" min="1"></label><label>Deslocamento X<input id="bark-3-offset-x" type="number" step="1"></label><label>Deslocamento Y<input id="bark-3-offset-y" type="number" step="1"></label></div></div>
+      </section>
     </aside>
   </main>
 
   <script>
     const DEFAULT_LEVEL = {
+      version: "alfa 0.003",
       world: { width: 1600, height: 620 },
       player_spawn: { _comment: "Posicao inicial do personagem", x: 55, y: 420 },
       level_end: { _comment: "Final da tela", x: 900, y: 420 },
       characters: [],
+      character_collisions: { character_1: { width: 44, height: 48 }, character_2: { width: 58, height: 70 }, character_3: { width: 25, height: 29 } },
+      bark_collisions: { character_1: { width: 154, height: 168, offset_x: -55, offset_y: -60 }, character_2: { width: 203, height: 245, offset_x: -72, offset_y: -88 }, character_3: { width: 88, height: 102, offset_x: -32, offset_y: -36 } },
+      character_health: { character_1: { max: 100 }, character_2: { max: 150 }, character_3: { max: 75 } },
+      parallax: [
+        { _comment: "Camada mais distante: ceu.", image: "image/level01/01_ceu.png", factor: 0.1 },
+        { _comment: "Camada intermediaria: montanha.", image: "image/level01/02_montanha.png", factor: 0.35 },
+        { _comment: "Camada mais proxima: floresta.", image: "image/level01/03_floresta.png", factor: 0.65 }
+      ],
       platforms: [
         { _comment: "Chao inicial", x: 0, y: 470, width: 260, height: 70 },
         { _comment: "Chao depois do primeiro buraco", x: 330, y: 470, width: 210, height: 70 },
@@ -310,12 +464,19 @@
 
     const stage = document.querySelector("#stage");
     const canvasWrap = document.querySelector(".canvas-wrap");
-    const gridSize = document.querySelector("#grid-size");
+    const gridSize = document.querySelector("#side-grid-size");
     const lastLevelStorageKey = "platformer-editor:last-level";
     const elements = [];
     let worldWidth = DEFAULT_LEVEL.world.width;
     let worldHeight = DEFAULT_LEVEL.world.height;
+    let levelVersion = DEFAULT_LEVEL.version;
+    let showCollisionBoxes = false;
     let selected = null;
+    let characterCollisions = structuredClone(DEFAULT_LEVEL.character_collisions);
+    let barkCollisions = structuredClone(DEFAULT_LEVEL.bark_collisions);
+    let characterHealth = structuredClone(DEFAULT_LEVEL.character_health);
+    let parallaxLayers = structuredClone(DEFAULT_LEVEL.parallax);
+    let jsonFileHandle = null;
     let nextId = 1;
 
     function snap(value) {
@@ -328,19 +489,41 @@
       worldHeight = Math.max(240, Number(worldHeight) || DEFAULT_LEVEL.world.height);
       stage.style.width = `${worldWidth}px`;
       stage.style.height = `${worldHeight}px`;
-      document.querySelector("#world-width").value = worldWidth;
-      document.querySelector("#world-height").value = worldHeight;
+      document.querySelector("#side-world-width").value = worldWidth;
+      document.querySelector("#side-world-height").value = worldHeight;
       document.querySelector(".stage-label").textContent = `Mundo do jogo - ${worldWidth} x ${worldHeight} px`;
+    }
+
+    function updateCollisionFields() {
+      [1, 2, 3].forEach(number => {
+        const collision = characterCollisions[`character_${number}`];
+        document.querySelector(`#collision-${number}-width`).value = collision.width;
+        document.querySelector(`#collision-${number}-height`).value = collision.height;
+        const barkCollision = barkCollisions[`character_${number}`];
+        document.querySelector(`#bark-${number}-width`).value = barkCollision.width;
+        document.querySelector(`#bark-${number}-height`).value = barkCollision.height;
+        document.querySelector(`#bark-${number}-offset-x`).value = barkCollision.offset_x;
+        document.querySelector(`#bark-${number}-offset-y`).value = barkCollision.offset_y;
+        document.querySelector(`#health-${number}-max`).value = characterHealth[`character_${number}`].max;
+      });
+    }
+
+    function updateParallaxFields() {
+      parallaxLayers.forEach((layer, index) => {
+        document.querySelector(`#parallax-${index + 1}-image`).value = layer.image;
+        document.querySelector(`#parallax-${index + 1}-factor`).value = layer.factor;
+      });
     }
 
     function addElement(type, data) {
       const element = {
+        ...data,
         id: nextId++,
         type,
         _comment: data._comment || getDefaultComment(type),
         x: data.x,
         y: data.y,
-        ...(type === "platform" || type === "moving_platform" ? { width: data.width, height: data.height } : {})
+        ...(type === "platform" || type === "moving_platform" || type === "cloud" || type === "bush" || type === "item" ? { width: data.width, height: data.height } : {})
       };
       elements.push(element);
       renderElement(element);
@@ -351,6 +534,8 @@
       return {
         platform: "Nova plataforma",
         moving_platform: "Plataforma Movel",
+        cloud: "Nuvem",
+        bush: "Moita",
         item: "Novo Item",
         character_1: "Personagem 1",
         character_2: "Personagem 2",
@@ -390,6 +575,55 @@
       return `${baseName} (${counter})`;
     }
 
+    function getSupports() {
+      return elements.filter(item => item.type === "platform" || item.type === "moving_platform");
+    }
+
+    function updateSupportOptions(selectedIndex) {
+      const select = document.querySelector("#property-support");
+      select.replaceChildren();
+      getSupports().forEach((support, index) => {
+        const option = document.createElement("option");
+        option.value = index;
+        option.textContent = `${support._comment} (${support.x}, ${support.y})`;
+        select.appendChild(option);
+      });
+      select.value = String(Math.min(selectedIndex, Math.max(0, select.options.length - 1)));
+    }
+
+    function getTexturePreviewPath(imagePath) {
+      if (!imagePath || imagePath.startsWith("blob:") || imagePath.startsWith("data:")) return imagePath;
+      if (imagePath.includes("/")) return imagePath;
+      return `image/${imagePath}`;
+    }
+
+    function applyTextureStyle(node, texturePath, textureMode, scaleX, scaleY) {
+      const textureStyle = {
+        stretch: ["no-repeat", "100% 100%"],
+        repeat: ["repeat", "auto"],
+        stretch_horizontal: ["repeat-y", "100% auto"],
+        stretch_vertical: ["repeat-x", "auto 100%"]
+      }[textureMode] || ["no-repeat", "100% 100%"];
+      node.style.setProperty("--texture-repeat", textureStyle[0]);
+      node.style.setProperty("--texture-size", textureStyle[1]);
+
+      if (!texturePath) return;
+      const image = new Image();
+      image.onload = () => {
+        const baseWidth = textureMode === "repeat" || textureMode === "stretch_vertical"
+          ? image.naturalWidth
+          : node.clientWidth;
+        const baseHeight = textureMode === "repeat" || textureMode === "stretch_horizontal"
+          ? image.naturalHeight
+          : node.clientHeight;
+        node.style.setProperty(
+          "--texture-size",
+          `${Math.max(1, baseWidth * scaleX / 100)}px ${Math.max(1, baseHeight * scaleY / 100)}px`,
+        );
+      };
+      image.src = texturePath;
+    }
+
     function renderElement(element) {
       let node = document.querySelector(`[data-id="${element.id}"]`);
       if (!node) {
@@ -409,7 +643,17 @@
       }
       node.style.left = `${element.x}px`;
       node.style.top = `${element.y}px`;
-      if (element.type === "platform" || element.type === "moving_platform") {
+      const texturePreview = element.preview_image || getTexturePreviewPath(element.image);
+      node.classList.toggle("has-image", Boolean(texturePreview));
+      node.style.setProperty("--texture", texturePreview ? `url("${texturePreview}")` : "none");
+      node.style.setProperty("--texture-rotation", `${element.rotation || 0}deg`);
+      const textureMode = element.texture_mode || "stretch";
+      const scaleX = element.texture_scale_x || 100;
+      const scaleY = element.texture_scale_y || 100;
+      node.style.setProperty("--texture-scale-x", scaleX / 100);
+      node.style.setProperty("--texture-scale-y", scaleY / 100);
+      applyTextureStyle(node, texturePreview, textureMode, scaleX, scaleY);
+      if (["platform", "moving_platform", "cloud", "bush", "item"].includes(element.type)) {
         node.style.width = `${element.width}px`;
         node.style.height = `${element.height}px`;
       }
@@ -420,6 +664,14 @@
       selected = element;
       elements.forEach(renderElement);
       updateProperties();
+      if (element) {
+        document.querySelectorAll(".tab-button").forEach(button => {
+          button.classList.toggle("active", button.dataset.tab === "element-tab");
+        });
+        document.querySelectorAll(".tab-panel").forEach(panel => {
+          panel.classList.toggle("active", panel.id === "element-tab");
+        });
+      }
     }
 
     function updateProperties() {
@@ -428,13 +680,17 @@
       if (!selected) {
         empty.hidden = false;
         properties.hidden = true;
+        document.querySelector("#side-delete-selected").hidden = true;
         return;
       }
       empty.hidden = true;
       properties.hidden = false;
+      document.querySelector("#side-delete-selected").hidden = false;
       const typeLabels = {
         platform: "Plataforma",
         moving_platform: "Plataforma Movel",
+        cloud: "Nuvem",
+        bush: "Moita",
         item: "Item",
         player_spawn: "Posicao inicial",
         level_end: "Final da tela",
@@ -446,27 +702,51 @@
       document.querySelector("#property-comment").value = selected._comment;
       document.querySelector("#property-x").value = selected.x;
       document.querySelector("#property-y").value = selected.y;
-      document.querySelector("#width-field").hidden = selected.type !== "platform" && selected.type !== "moving_platform";
-      document.querySelector("#height-field").hidden = selected.type !== "platform" && selected.type !== "moving_platform";
-      if (selected.type === "platform" || selected.type === "moving_platform") {
+      document.querySelector("#property-image").value = selected.image || "";
+      document.querySelector("#property-texture-mode").value = selected.texture_mode || "stretch";
+      document.querySelector("#property-texture-scale-x").value = selected.texture_scale_x || 100;
+      document.querySelector("#property-texture-scale-y").value = selected.texture_scale_y || 100;
+      document.querySelector("#property-rotation").value = selected.rotation || 0;
+      const isSized = ["platform", "moving_platform", "cloud", "bush", "item"].includes(selected.type);
+      const isCloud = selected.type === "cloud";
+      const isBush = selected.type === "bush";
+      document.querySelector("#width-field").hidden = !isSized;
+      document.querySelector("#height-field").hidden = !isSized;
+      document.querySelector("#speed-field").hidden = !isCloud;
+      document.querySelector("#direction-field").hidden = !isCloud;
+      document.querySelector("#layer-field").hidden = !isCloud && !isBush;
+      document.querySelector("#support-field").hidden = !isBush;
+      document.querySelector("#points-field").hidden = selected.type !== "item";
+      document.querySelector("#item-effects-field").hidden = selected.type !== "item";
+      if (isSized) {
         document.querySelector("#property-width").value = selected.width;
         document.querySelector("#property-height").value = selected.height;
       }
+      document.querySelector("#property-speed").value = selected.speed || 0;
+      document.querySelector("#property-points").value = selected.points || 0;
+      document.querySelector("#property-consumable").checked = selected.consumable !== false;
+      ["add_points", "add_health", "remove_points", "remove_health"].forEach(effect => {
+        document.querySelector(`#property-${effect.replaceAll("_", "-")}-enabled`).checked = Boolean(selected[`${effect}_enabled`]);
+        document.querySelector(`#property-${effect.replaceAll("_", "-")}`).value = selected[effect] || 0;
+      });
+      document.querySelector("#property-direction").value = selected.direction || "right";
+      document.querySelector("#property-layer").value = selected.layer || "behind";
+      updateSupportOptions(selected.support_index || 0);
     }
 
     function updateSelectedProperty(name, value) {
       if (!selected) return;
-      selected[name] = name === "_comment" ? value : Math.max(0, Number(value) || 0);
+      selected[name] = ["_comment", "image", "texture_mode", "direction", "layer"].includes(name)
+        ? value
+        : Math.max(0, Number(value) || 0);
       renderElement(selected);
     }
 
     function getNewElementPosition(width = 22, height = 22) {
       const stageRect = stage.getBoundingClientRect();
       const wrapRect = canvasWrap.getBoundingClientRect();
-      const toolbarRect = document.querySelector(".toolbar").getBoundingClientRect();
       const visibleCenterX = wrapRect.left + canvasWrap.clientWidth / 2 - stageRect.left;
-      const visibleViewportTop = Math.max(wrapRect.top, toolbarRect.bottom);
-      const visibleTopY = visibleViewportTop - stageRect.top + 20;
+      const visibleTopY = wrapRect.top - stageRect.top + 20;
       return {
         x: Math.max(0, Math.min(worldWidth - width, snap(visibleCenterX - width / 2))),
         y: Math.max(0, Math.min(worldHeight - height, snap(visibleTopY)))
@@ -476,13 +756,14 @@
     function startDrag(event) {
       if (event.button !== 0) return;
       event.preventDefault();
-      const element = elements.find(item => item.id === Number(event.currentTarget.dataset.id));
+      const node = event.currentTarget;
+      const element = elements.find(item => item.id === Number(node.dataset.id));
       selectElement(element);
       let dragging = true;
       const stageRect = stage.getBoundingClientRect();
       const offsetX = event.clientX - stageRect.left - element.x;
       const offsetY = event.clientY - stageRect.top - element.y;
-      event.currentTarget.setPointerCapture(event.pointerId);
+      node.setPointerCapture(event.pointerId);
 
       function move(pointerEvent) {
         if (!dragging || pointerEvent.buttons !== 1) {
@@ -501,16 +782,16 @@
       function stop() {
         if (!dragging) return;
         dragging = false;
-        event.currentTarget.removeEventListener("pointermove", move);
-        event.currentTarget.removeEventListener("pointerup", stop);
-        event.currentTarget.removeEventListener("pointercancel", stop);
-        event.currentTarget.removeEventListener("lostpointercapture", stop);
+        node.removeEventListener("pointermove", move);
+        node.removeEventListener("pointerup", stop);
+        node.removeEventListener("pointercancel", stop);
+        node.removeEventListener("lostpointercapture", stop);
       }
 
-      event.currentTarget.addEventListener("pointermove", move);
-      event.currentTarget.addEventListener("pointerup", stop);
-      event.currentTarget.addEventListener("pointercancel", stop);
-      event.currentTarget.addEventListener("lostpointercapture", stop);
+      node.addEventListener("pointermove", move);
+      node.addEventListener("pointerup", stop);
+      node.addEventListener("pointercancel", stop);
+      node.addEventListener("lostpointercapture", stop);
     }
 
     function loadLevel(levelData) {
@@ -519,6 +800,15 @@
       nextId = 1;
       worldWidth = levelData.world?.width || DEFAULT_LEVEL.world.width;
       worldHeight = levelData.world?.height || DEFAULT_LEVEL.world.height;
+      levelVersion = levelData.version || DEFAULT_LEVEL.version;
+      characterCollisions = structuredClone(levelData.character_collisions || DEFAULT_LEVEL.character_collisions);
+      barkCollisions = structuredClone(levelData.bark_collisions || DEFAULT_LEVEL.bark_collisions);
+      characterHealth = structuredClone(levelData.character_health || DEFAULT_LEVEL.character_health);
+      parallaxLayers = structuredClone(levelData.parallax || DEFAULT_LEVEL.parallax);
+      updateCollisionFields();
+      updateParallaxFields();
+      showCollisionBoxes = Boolean(levelData.world?.show_collision_boxes);
+      document.querySelector("#show-collision-boxes").checked = showCollisionBoxes;
       applyWorldSize();
       addElement("player_spawn", { ...(levelData.player_spawn || DEFAULT_LEVEL.player_spawn) });
       addElement("level_end", { ...(levelData.level_end || DEFAULT_LEVEL.level_end) });
@@ -528,6 +818,8 @@
       });
       levelData.platforms.forEach(data => addElement(data.type === "moving_platform" ? "moving_platform" : "platform", { ...data }));
       levelData.items.forEach(data => addElement("item", { ...data }));
+      (levelData.clouds || []).forEach(data => addElement("cloud", { ...data }));
+      (levelData.bushes || []).forEach(data => addElement("bush", { ...data }));
       selectElement(null);
     }
 
@@ -562,23 +854,30 @@
 
     function buildJson() {
       return JSON.stringify({
-        _comment: "Arquivo gerado pelo editor visual. Todas as posicoes sao medidas em pixels.",
-        world: { width: worldWidth, height: worldHeight },
+        _comment: `Versao ${levelVersion}. Arquivo gerado pelo editor visual. Todas as posicoes sao medidas em pixels.`,
+        version: levelVersion,
+        world: { width: worldWidth, height: worldHeight, show_collision_boxes: showCollisionBoxes },
+        character_collisions: characterCollisions,
+        bark_collisions: barkCollisions,
+        character_health: characterHealth,
+        parallax: parallaxLayers,
         player_spawn: (() => {
-          const { id, type, ...data } = elements.find(item => item.type === "player_spawn") || DEFAULT_LEVEL.player_spawn;
+          const { id, type, preview_image, ...data } = elements.find(item => item.type === "player_spawn") || DEFAULT_LEVEL.player_spawn;
           return data;
         })(),
         level_end: (() => {
-          const { id, type, ...data } = elements.find(item => item.type === "level_end") || DEFAULT_LEVEL.level_end;
+          const { id, type, preview_image, ...data } = elements.find(item => item.type === "level_end") || DEFAULT_LEVEL.level_end;
           return data;
         })(),
         characters: elements
           .filter(item => getCharacterLabel(item.type))
-          .map(({ id, ...data }) => data),
+          .map(({ id, preview_image, ...data }) => data),
         platforms: elements
           .filter(item => item.type === "platform" || item.type === "moving_platform")
-          .map(({ id, type, ...data }) => type === "moving_platform" ? { type, ...data } : data),
-        items: elements.filter(item => item.type === "item").map(({ id, type, ...data }) => data)
+          .map(({ id, type, preview_image, ...data }) => type === "moving_platform" ? { type, ...data } : data),
+        items: elements.filter(item => item.type === "item").map(({ id, type, preview_image, ...data }) => data)
+        ,clouds: elements.filter(item => item.type === "cloud").map(({ id, type, preview_image, ...data }) => data)
+        ,bushes: elements.filter(item => item.type === "bush").map(({ id, type, preview_image, ...data }) => data)
       }, null, 2);
     }
 
@@ -603,20 +902,81 @@
       }
     }
 
+    function downloadJson() {
+      generateJson();
+      const blob = new Blob([document.querySelector("#json-output").value], { type: "application/json" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = jsonFileHandle?.name || "level_01.json";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+    async function saveJson() {
+      generateJson();
+      try {
+        if (!jsonFileHandle && "showSaveFilePicker" in window) {
+          jsonFileHandle = await window.showSaveFilePicker({
+            suggestedName: "level_01.json",
+            types: [{ description: "Arquivo JSON", accept: { "application/json": [".json"] } }],
+          });
+        }
+        if (!jsonFileHandle) {
+          downloadJson();
+          document.querySelector("#status").textContent = "Arquivo preparado para download.";
+          return;
+        }
+        const writable = await jsonFileHandle.createWritable();
+        await writable.write(document.querySelector("#json-output").value);
+        await writable.close();
+        document.querySelector("#status").textContent = `Arquivo ${jsonFileHandle.name} salvo.`;
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          document.querySelector("#status").textContent = `Nao foi possivel salvar: ${error.message}`;
+        }
+      }
+    }
+
     document.querySelector("#stage").addEventListener("pointerdown", event => {
       if (event.target === stage) selectElement(null);
     });
-    document.querySelector("#add-platform").addEventListener("click", () => {
+    document.querySelector("#side-add-platform").addEventListener("click", () => {
       const position = getNewElementPosition(160, 28);
       addElement("platform", { ...position, width: 160, height: 28 });
     });
-    document.querySelector("#add-moving-platform").addEventListener("click", () => {
+    document.querySelector("#side-add-moving-platform").addEventListener("click", () => {
       const position = getNewElementPosition(180, 32);
       addElement("moving_platform", { ...position, width: 180, height: 32 });
     });
-    document.querySelector("#add-item").addEventListener("click", () => {
-      const position = getNewElementPosition();
-      addElement("item", { ...position, _comment: getUniqueItemName() });
+    document.querySelector("#side-add-item").addEventListener("click", () => {
+      const position = getNewElementPosition(32, 32);
+      addElement("item", { ...position, width: 32, height: 32, consumable: true, points: 1, add_points_enabled: true, add_points: 1, _comment: "Moeda" });
+    });
+    document.querySelector("#side-add-bone").addEventListener("click", () => {
+      const position = getNewElementPosition(32, 32);
+      addElement("item", { ...position, width: 32, height: 32, consumable: true, points: 5, add_points_enabled: true, add_points: 5, image: "image/osso.png", _comment: "Osso" });
+    });
+    document.querySelector("#side-add-poop").addEventListener("click", () => {
+      const position = getNewElementPosition(32, 32);
+      addElement("item", { ...position, width: 32, height: 32, consumable: true, points: 1, remove_health_enabled: true, remove_health: 10, image: "image/poop.png", _comment: "Poop" });
+    });
+    document.querySelector("#side-add-spike").addEventListener("click", () => {
+      const position = getNewElementPosition(32, 32);
+      addElement("item", { ...position, width: 32, height: 32, consumable: false, remove_health_enabled: true, remove_health: 10, image: "image/espinho.png", _comment: "Espinho" });
+    });
+    document.querySelector("#side-add-cloud").addEventListener("click", () => {
+      const position = getNewElementPosition(140, 70);
+      addElement("cloud", { ...position, width: 140, height: 70, speed: 25, direction: "right", layer: "behind" });
+    });
+    document.querySelector("#side-add-bush").addEventListener("click", () => {
+      const position = getNewElementPosition(100, 50);
+      addElement("bush", {
+        ...position,
+        width: 100,
+        height: 50,
+        layer: "behind",
+        support_index: 0
+      });
     });
 
     function addCharacter(type, offsetX = 0) {
@@ -629,14 +989,9 @@
       });
     }
 
-    document.querySelector("#add-player").addEventListener("click", () => addCharacter("character_1", -80));
-    document.querySelector("#add-enemy").addEventListener("click", () => addCharacter("character_2"));
-    document.querySelector("#add-npc").addEventListener("click", () => addCharacter("character_3", 80));
-    document.querySelector("#add-all-characters").addEventListener("click", () => {
-      addCharacter("character_1", -80);
-      addCharacter("character_2");
-      addCharacter("character_3", 80);
-    });
+    document.querySelector("#side-add-player").addEventListener("click", () => addCharacter("character_1", -80));
+    document.querySelector("#side-add-enemy").addEventListener("click", () => addCharacter("character_2"));
+    document.querySelector("#side-add-npc").addEventListener("click", () => addCharacter("character_3", 80));
     function addOrSelectMarker(type, data) {
       const existing = elements.find(item => item.type === type);
       if (existing) {
@@ -647,32 +1002,88 @@
       }
       addElement(type, data);
     }
-    document.querySelector("#add-spawn").addEventListener("click", () => {
-      const position = getNewElementPosition();
-      addOrSelectMarker("player_spawn", { ...position, _comment: "Posicao inicial do personagem" });
-    });
-    document.querySelector("#add-end").addEventListener("click", () => {
+    document.querySelector("#side-add-end").addEventListener("click", () => {
       const position = getNewElementPosition();
       addOrSelectMarker("level_end", { ...position, _comment: "Final da tela" });
     });
-    document.querySelector("#delete-selected").addEventListener("click", () => {
+    document.querySelector("#side-delete-selected").addEventListener("click", () => {
       if (!selected) return;
       const index = elements.indexOf(selected);
       elements.splice(index, 1);
       document.querySelector(`[data-id="${selected.id}"]`).remove();
       selectElement(null);
     });
-    document.querySelector("#reset-button").addEventListener("click", () => loadLevel(DEFAULT_LEVEL));
-    document.querySelector("#world-width").addEventListener("input", event => {
+    document.querySelector("#side-world-width").addEventListener("input", event => {
       worldWidth = Number(event.target.value);
       applyWorldSize();
     });
-    document.querySelector("#world-height").addEventListener("input", event => {
+    document.querySelector("#side-world-height").addEventListener("input", event => {
       worldHeight = Number(event.target.value);
       applyWorldSize();
     });
+    document.querySelector("#show-collision-boxes").addEventListener("change", event => {
+      showCollisionBoxes = event.target.checked;
+    });
+    [1, 2, 3].forEach(number => {
+      document.querySelector(`#parallax-${number}-image`).addEventListener("input", event => {
+        parallaxLayers[number - 1].image = event.target.value;
+      });
+      document.querySelector(`#parallax-${number}-factor`).addEventListener("input", event => {
+        parallaxLayers[number - 1].factor = Math.max(0, Number(event.target.value) || 0);
+      });
+    });
+    [1, 2, 3].forEach(number => {
+      document.querySelector(`#health-${number}-max`).addEventListener("input", event => {
+        characterHealth[`character_${number}`].max = Math.max(1, Number(event.target.value) || 1);
+      });
+      ["width", "height"].forEach(dimension => {
+        document.querySelector(`#collision-${number}-${dimension}`).addEventListener("input", event => {
+          characterCollisions[`character_${number}`][dimension] = Math.max(1, Number(event.target.value) || 1);
+        });
+      });
+      ["width", "height", "offset-x", "offset-y"].forEach(dimension => {
+        document.querySelector(`#bark-${number}-${dimension}`).addEventListener("input", event => {
+          const key = dimension.replace("-", "_");
+          barkCollisions[`character_${number}`][key] = Number(event.target.value) || 0;
+        });
+      });
+    });
+    document.querySelectorAll(".tab-button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab-button").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelector(`#${button.dataset.tab}`).classList.add("active");
+      });
+    });
+    document.querySelectorAll(".main-tab-button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".main-tab-button").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".main-tab-panel").forEach(panel => panel.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelector(`#${button.dataset.mainTab}`).classList.add("active");
+      });
+    });
+    document.querySelectorAll(".character-select").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".character-select").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll("#characters-tab .collision-card").forEach(card => card.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelectorAll("#characters-tab .collision-card")[Number(button.dataset.character) - 1].classList.add("active");
+      });
+    });
+    document.querySelector("#characters-tab .collision-card").classList.add("active");
+    document.querySelectorAll(".subtab-button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".subtab-button").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".subtab-panel").forEach(panel => panel.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelector(`#${button.dataset.subtab}`).classList.add("active");
+      });
+    });
     document.querySelector("#generate-button").addEventListener("click", generateJson);
     document.querySelector("#apply-json-button").addEventListener("click", applyJson);
+    document.querySelector("#save-json-button").addEventListener("click", saveJson);
     document.querySelector("#open-json-button").addEventListener("click", () => {
       document.querySelector("#json-file-input").click();
     });
@@ -701,19 +1112,48 @@
       document.querySelector("#status").textContent = "JSON copiado para a area de transferencia.";
     });
     document.querySelector("#download-button").addEventListener("click", () => {
-      generateJson();
-      const blob = new Blob([document.querySelector("#json-output").value], { type: "application/json" });
-      const link = document.createElement("a");
-      link.href = URL.createObjectURL(blob);
-      link.download = "level_01.json";
-      link.click();
-      URL.revokeObjectURL(link.href);
+      downloadJson();
       document.querySelector("#status").textContent = "Download criado.";
     });
+    document.querySelector("#browse-texture").addEventListener("click", () => {
+      document.querySelector("#texture-file-input").click();
+    });
+    function applyTextureFile(file) {
+      if (!file || !selected) return;
+      if (selected.preview_image) URL.revokeObjectURL(selected.preview_image);
+      selected.image = file.name;
+      selected.preview_image = URL.createObjectURL(file);
+      document.querySelector("#property-image").value = selected.image;
+      renderElement(selected);
+      document.querySelector("#status").textContent = `Textura ${file.name} aplicada na previa.`;
+    }
+    document.querySelector("#texture-file-input").addEventListener("change", event => {
+      applyTextureFile(event.target.files[0]);
+      event.target.value = "";
+    });
+    document.querySelector("#property-texture-mode").addEventListener("change", event => {
+      if (!selected) return;
+      selected.texture_mode = event.target.value;
+      renderElement(selected);
+    });
+    document.querySelector("#property-consumable").addEventListener("change", event => {
+      if (selected) selected.consumable = event.target.checked;
+    });
+    ["add_points", "add_health", "remove_points", "remove_health"].forEach(effect => {
+      const fieldName = effect.replaceAll("_", "-");
+      document.querySelector(`#property-${fieldName}-enabled`).addEventListener("change", event => {
+        if (selected) selected[`${effect}_enabled`] = event.target.checked;
+      });
+      document.querySelector(`#property-${fieldName}`).addEventListener("input", event => {
+        if (selected) selected[effect] = Math.max(0, Number(event.target.value) || 0);
+      });
+    });
 
-    ["_comment", "x", "y", "width", "height"].forEach(name => {
-      const input = document.querySelector(`#property-${name === "_comment" ? "comment" : name}`);
+    ["_comment", "x", "y", "width", "height", "points", "image", "texture_mode", "texture_scale_x", "texture_scale_y", "rotation", "speed", "direction", "layer", "support_index"].forEach(name => {
+      const propertyName = name === "_comment" ? "comment" : name === "support_index" ? "support" : name === "texture_mode" ? "texture-mode" : name.replaceAll("_", "-");
+      const input = document.querySelector(`#property-${propertyName}`);
       input.addEventListener("input", event => updateSelectedProperty(name, event.target.value));
+      input.addEventListener("change", event => updateSelectedProperty(name, event.target.value));
     });
 
     loadLatestLevel();
