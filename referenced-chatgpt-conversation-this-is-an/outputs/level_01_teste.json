@@ -1,0 +1,945 @@
+{
+  "_comment": "Versao alfa 0.003. Arquivo gerado pelo editor visual. Todas as posicoes sao medidas em pixels.",
+  "version": "alfa 0.003",
+  "world": {
+    "width": 5000,
+    "height": 1540,
+    "show_collision_boxes": true
+  },
+  "character_collisions": {
+    "character_1": {
+      "width": 110,
+      "height": 80
+    },
+    "character_2": {
+      "width": 130,
+      "height": 110
+    },
+    "character_3": {
+      "width": 40,
+      "height": 30
+    }
+  },
+  "bark_collisions": {
+    "character_1": {
+      "width": 110,
+      "height": 80,
+      "offset_x": 35,
+      "offset_y": -1
+    },
+    "character_2": {
+      "width": 203,
+      "height": 245,
+      "offset_x": 70,
+      "offset_y": -80
+    },
+    "character_3": {
+      "width": 80,
+      "height": 102,
+      "offset_x": 32,
+      "offset_y": -36
+    }
+  },
+  "back_collisions": {
+    "character_2": {
+      "width": 80,
+      "height": 8,
+      "offset_x": 10,
+      "offset_y": 40
+    }
+  },
+  "character_health": {
+    "character_1": {
+      "max": 100
+    },
+    "character_2": {
+      "max": 150
+    },
+    "character_3": {
+      "max": 75
+    }
+  },
+  "parallax": [
+    {
+      "x": 12,
+      "y": -22,
+      "_comment": "Camada mais distante: ceu.",
+      "image": "image/level01/01_ceu.png",
+      "factor": 0.1
+    },
+    {
+      "x": -37,
+      "y": 232,
+      "_comment": "Camada intermediaria: montanha.",
+      "image": "image/level01/02_montanha.png",
+      "factor": 0.35
+    },
+    {
+      "x": -2,
+      "y": 494,
+      "_comment": "Camada mais proxima: floresta.",
+      "image": "image/level01/03_floresta_04.png",
+      "factor": 0.65
+    }
+  ],
+  "title_screen": {
+    "background": "titlecreen_sprites/title_background.png",
+    "logo": "titlecreen_sprites/title_logo.png",
+    "new_game": "titlecreen_sprites/01A_item_menu_novojogo.png",
+    "new_game_highlight": "titlecreen_sprites/01B_item_menu_novojogo_highlight.png",
+    "options": "titlecreen_sprites/02A_item_menu_opcoes.png",
+    "options_highlight": "titlecreen_sprites/02B_item_menu_opcoes_highlight.png",
+    "credits": "titlecreen_sprites/03A_item_menu_creditos.png",
+    "credits_highlight": "titlecreen_sprites/03B_item_menu_creditos_highlight.png",
+    "exit": "titlecreen_sprites/04A_item_menu_sair.png",
+    "exit_highlight": "titlecreen_sprites/04B_item_menu_sair_highlight.png",
+    "credits_text": "Feito por Rafson Rafael Silva Agosto/2026"
+  },
+  "player_spawn": {
+    "_comment": "Personagem1",
+    "x": 151.11111450195312,
+    "y": 257.77777099609375,
+    "width": 34,
+    "height": 40
+  },
+  "level_end": {
+    "_comment": "Final da tela",
+    "x": 3421.25,
+    "y": 260,
+    "width": 201.5,
+    "height": 206.25
+  },
+  "characters": [
+    {
+      "type": "character_2",
+      "_comment": "Personagem 2",
+      "x": 1240,
+      "y": 1240,
+      "width": 38,
+      "height": 42
+    },
+    {
+      "type": "character_3",
+      "_comment": "Personagem 3",
+      "x": 3243,
+      "y": 1183,
+      "width": 38,
+      "height": 42
+    }
+  ],
+  "platforms": [
+    {
+      "_comment": "Parte final do chao",
+      "x": 2820,
+      "y": 1360,
+      "width": 2100,
+      "height": 107,
+      "layer": "front",
+      "texture_mode": "stretch_vertical",
+      "image": "bloco01.png",
+      "support_index": 2
+    },
+    {
+      "_comment": "Plataforma elevada esquerda",
+      "x": 4260,
+      "y": 1080,
+      "width": 269,
+      "height": 28,
+      "image": "bloco01.png",
+      "texture_mode": "stretch_vertical",
+      "texture_scale_x": 34,
+      "texture_scale_y": 121
+    },
+    {
+      "_comment": "Plataforma elevada central",
+      "x": 3480,
+      "y": 1160,
+      "width": 256.25,
+      "height": 26.75,
+      "image": "plataforma1.png"
+    },
+    {
+      "_comment": "Plataforma baixa perto do final",
+      "x": 3800,
+      "y": 1040,
+      "width": 190,
+      "height": 40,
+      "image": "bloco01.png",
+      "texture_mode": "repeat",
+      "texture_scale_x": 41,
+      "texture_scale_y": 19
+    },
+    {
+      "_comment": "Nova plataforma",
+      "x": 4929,
+      "y": 0,
+      "width": 71,
+      "height": 1897.5,
+      "image": "tijolo01.png",
+      "texture_mode": "stretch_horizontal",
+      "texture_scale_x": 83,
+      "texture_scale_y": 15,
+      "remove_health_enabled": true
+    },
+    {
+      "_comment": "Nova plataforma",
+      "x": 0,
+      "y": 0,
+      "width": 28,
+      "height": 3200,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat",
+      "texture_scale_x": 11,
+      "texture_scale_y": 20
+    },
+    {
+      "type": "moving_platform",
+      "_comment": "Plataforma Movel",
+      "x": 4087,
+      "y": 758,
+      "width": 180,
+      "height": 249,
+      "image": "tijolo02.png",
+      "texture_scale_x": 44,
+      "texture_mode": "repeat",
+      "texture_scale_y": 34
+    },
+    {
+      "_comment": "Nova plataforma",
+      "x": 4000,
+      "y": 200,
+      "width": 400,
+      "height": 551,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat",
+      "rotation": 180,
+      "texture_scale_x": 29,
+      "texture_scale_y": 26
+    },
+    {
+      "x": 3120,
+      "y": 1260,
+      "width": 267,
+      "height": 28,
+      "_comment": "Nova plataforma",
+      "image": "bloco01.png",
+      "texture_mode": "stretch_vertical",
+      "texture_scale_x": 15
+    },
+    {
+      "x": 3999,
+      "y": 1012,
+      "width": 266,
+      "height": 349,
+      "_comment": "Nova plataforma",
+      "image": "tijolo01.png",
+      "texture_mode": "repeat",
+      "texture_scale_x": 18,
+      "texture_scale_y": 25
+    },
+    {
+      "x": 4816,
+      "y": 604,
+      "width": 76.25,
+      "height": 28,
+      "_comment": "Nova plataforma",
+      "texture_mode": "repeat",
+      "texture_scale_x": 29,
+      "texture_scale_y": 16,
+      "image": "tijolo01.png"
+    },
+    {
+      "x": 4651,
+      "y": 1192,
+      "width": 160,
+      "height": 28,
+      "_comment": "Nova plataforma",
+      "texture_scale_x": 29,
+      "texture_scale_y": 26,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 4768,
+      "y": 873,
+      "width": 160,
+      "height": 28,
+      "_comment": "Nova plataforma",
+      "texture_scale_x": 29,
+      "texture_scale_y": 26,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 4769,
+      "y": 480,
+      "width": 160,
+      "height": 28,
+      "_comment": "Nova plataforma",
+      "texture_scale_x": 29,
+      "texture_scale_y": 29,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 4768,
+      "y": 154,
+      "width": 160,
+      "height": 28,
+      "_comment": "Nova plataforma",
+      "texture_scale_x": 29,
+      "texture_scale_y": 26,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 4490,
+      "y": 1052,
+      "width": 36,
+      "height": 28,
+      "_comment": "Nova plataforma",
+      "texture_mode": "repeat",
+      "image": "tijolo01.png",
+      "texture_scale_x": 23,
+      "texture_scale_y": 24
+    },
+    {
+      "x": 4400,
+      "y": 349,
+      "width": 160,
+      "height": 28,
+      "_comment": "Nova plataforma (copia)",
+      "texture_scale_x": 29,
+      "texture_scale_y": 26,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 4400,
+      "y": 700,
+      "width": 160,
+      "height": 28,
+      "_comment": "Nova plataforma (copia) (copia)",
+      "texture_scale_x": 29,
+      "texture_scale_y": 26,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat"
+    },
+    {
+      "_comment": "Nova plataforma (copia)",
+      "x": 3646,
+      "y": 202,
+      "width": 376,
+      "height": 31,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat",
+      "rotation": 180,
+      "texture_scale_x": 29,
+      "texture_scale_y": 26
+    },
+    {
+      "_comment": "Nova plataforma (copia) (copia)",
+      "x": 3216,
+      "y": 720,
+      "width": 786,
+      "height": 31,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat",
+      "rotation": 180,
+      "texture_scale_x": 29,
+      "texture_scale_y": 26
+    },
+    {
+      "_comment": "Parte final do chao (copia)",
+      "x": 20,
+      "y": 1360,
+      "width": 1680,
+      "height": 107,
+      "layer": "front",
+      "texture_mode": "stretch_vertical",
+      "image": "bloco01.png",
+      "support_index": 2
+    },
+    {
+      "_comment": "Nova plataforma (copia) (copia) (copia)",
+      "x": 1701,
+      "y": 1438,
+      "width": 1118,
+      "height": 31,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat",
+      "rotation": 180,
+      "texture_scale_x": 29,
+      "texture_scale_y": 26
+    },
+    {
+      "_comment": "Nova plataforma (copia) (copia) (copia) (copia)",
+      "x": 2235,
+      "y": 0,
+      "width": 48,
+      "height": 1199,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat",
+      "rotation": 180,
+      "texture_scale_x": 29,
+      "texture_scale_y": 26
+    },
+    {
+      "_comment": "Nova plataforma (copia) (copia) (copia)",
+      "x": 1884,
+      "y": 1072,
+      "width": 757,
+      "height": 31,
+      "image": "tijolo01.png",
+      "texture_mode": "repeat",
+      "rotation": 180,
+      "texture_scale_x": 29,
+      "texture_scale_y": 26
+    }
+  ],
+  "items": [
+    {
+      "_comment": "Item sobre a plataforma elevada esquerda",
+      "x": 1831.0001220703125,
+      "y": 1236.6666564941406,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Item sobre a plataforma elevada central",
+      "x": 2103.222412109375,
+      "y": 1267.7777404785156,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Item sobre a plataforma elevada direita",
+      "x": 1254,
+      "y": 1123.3333129882812,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Item sobre a plataforma baixa final",
+      "x": 1087.666748046875,
+      "y": 1205.5555419921875,
+      "add_points_enabled": true,
+      "add_points": 1,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 2641,
+      "y": 1133,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 130.00010681152344,
+      "y": 1101.5555419921875,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3681,
+      "y": 1093,
+      "add_points_enabled": true,
+      "add_points": 1,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 606.3334350585938,
+      "y": 1221.5555725097656,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 4386,
+      "y": 1025,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 1416.444580078125,
+      "y": 1245.111083984375,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3960,
+      "y": 480,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3873,
+      "y": 994,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3840,
+      "y": 480,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 4464,
+      "y": 620,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3525,
+      "y": 1099,
+      "add_points_enabled": true,
+      "add_points": 1,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3900,
+      "y": 580,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 2884,
+      "y": 1211,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3602,
+      "y": 1090,
+      "add_points_enabled": true,
+      "add_points": 1,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3840,
+      "y": 580,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 4187,
+      "y": 151,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 1670.666748046875,
+      "y": 1211.7777709960938,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 1518.77783203125,
+      "y": 1305.5555419921875,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 2386.1112060546875,
+      "y": 1266.2221984863281,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3960,
+      "y": 580,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 3900,
+      "y": 480,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 823.2222900390625,
+      "y": 1277.7778015136719,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "_comment": "Novo item",
+      "x": 378.8890075683594,
+      "y": 1221.1111145019531,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "x": 3900,
+      "y": 520,
+      "width": 32,
+      "height": 32,
+      "points": 5,
+      "add_points_enabled": true,
+      "add_points": 10,
+      "image": "image/osso.png",
+      "_comment": "Osso",
+      "add_health": 10,
+      "add_health_enabled": true
+    },
+    {
+      "x": 3661,
+      "y": 1331,
+      "width": 32,
+      "height": 32,
+      "points": 1,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/poop.png",
+      "_comment": "Poop"
+    },
+    {
+      "x": 1884,
+      "y": 1104,
+      "width": 351,
+      "height": 32,
+      "consumable": false,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/espinho.png",
+      "_comment": "Espinho",
+      "texture_mode": "repeat",
+      "rotation": 180
+    },
+    {
+      "x": 4768,
+      "y": 901,
+      "width": 160,
+      "height": 32,
+      "consumable": false,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/espinho.png",
+      "_comment": "Espinho",
+      "rotation": 180,
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 4768,
+      "y": 507,
+      "width": 160,
+      "height": 32,
+      "consumable": false,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/espinho.png",
+      "_comment": "Espinho",
+      "rotation": 180,
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 4273,
+      "y": 1108,
+      "width": 235,
+      "height": 32,
+      "consumable": false,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/espinho.png",
+      "_comment": "Espinho",
+      "rotation": 180,
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 3286,
+      "y": 688,
+      "width": 32,
+      "height": 32,
+      "consumable": true,
+      "points": 1,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/poop.png",
+      "_comment": "Poop"
+    },
+    {
+      "x": 4842,
+      "y": 70,
+      "width": 32,
+      "height": 32,
+      "consumable": true,
+      "points": 5,
+      "add_points_enabled": true,
+      "add_points": 5,
+      "image": "image/osso.png",
+      "_comment": "Osso",
+      "add_health_enabled": true,
+      "add_health": 10
+    },
+    {
+      "x": 3520,
+      "y": 140,
+      "width": 32,
+      "height": 32,
+      "consumable": true,
+      "points": 5,
+      "add_points_enabled": true,
+      "add_points": 5,
+      "image": "image/osso.png",
+      "_comment": "Osso",
+      "add_health_enabled": true,
+      "add_health": 10
+    },
+    {
+      "x": 4289,
+      "y": 1252,
+      "width": 32,
+      "height": 32,
+      "consumable": true,
+      "points": 5,
+      "add_points_enabled": true,
+      "add_points": 5,
+      "image": "image/osso.png",
+      "_comment": "Osso",
+      "add_health": 10,
+      "add_health_enabled": true
+    },
+    {
+      "x": 4768,
+      "y": 181,
+      "width": 160,
+      "height": 32,
+      "consumable": false,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/espinho.png",
+      "_comment": "Espinho (copia)",
+      "rotation": 180,
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 4396,
+      "y": 728,
+      "width": 160,
+      "height": 32,
+      "consumable": false,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/espinho.png",
+      "_comment": "Espinho (copia) (copia)",
+      "rotation": 180,
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 1698,
+      "y": 1405,
+      "width": 1120,
+      "height": 32,
+      "consumable": false,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/espinho.png",
+      "_comment": "Espinho (copia)",
+      "texture_mode": "repeat"
+    },
+    {
+      "x": 2282,
+      "y": 1103,
+      "width": 351,
+      "height": 32,
+      "consumable": false,
+      "remove_health_enabled": true,
+      "remove_health": 10,
+      "image": "image/espinho.png",
+      "_comment": "Espinho (copia)",
+      "texture_mode": "repeat",
+      "rotation": 180
+    }
+  ],
+  "clouds": [
+    {
+      "x": 1780,
+      "y": 40,
+      "width": 140,
+      "height": 70,
+      "speed": 100,
+      "direction": "right",
+      "layer": "behind",
+      "_comment": "Nuvem",
+      "image": "nuvem.png"
+    },
+    {
+      "x": 1540,
+      "y": 380,
+      "width": 140,
+      "height": 70,
+      "speed": 80,
+      "direction": "right",
+      "layer": "behind",
+      "_comment": "Nuvem",
+      "image": "nuvem.png"
+    },
+    {
+      "x": 580,
+      "y": 118.75,
+      "width": 140,
+      "height": 70,
+      "speed": 110,
+      "direction": "left",
+      "layer": "front",
+      "_comment": "Nuvem",
+      "image": "nuvem.png"
+    },
+    {
+      "x": 183.75,
+      "y": 486.25,
+      "width": 140,
+      "height": 70,
+      "speed": 110,
+      "direction": "left",
+      "layer": "front",
+      "_comment": "Nuvem (copia)",
+      "image": "nuvem.png"
+    },
+    {
+      "x": 1423.75,
+      "y": 102.5,
+      "width": 140,
+      "height": 70,
+      "speed": 110,
+      "direction": "left",
+      "layer": "front",
+      "_comment": "Nuvem (copia) (copia)",
+      "image": "nuvem.png"
+    },
+    {
+      "x": 1806.25,
+      "y": 135,
+      "width": 140,
+      "height": 70,
+      "speed": 80,
+      "direction": "right",
+      "layer": "behind",
+      "_comment": "Nuvem (copia)",
+      "image": "nuvem.png"
+    },
+    {
+      "x": 957.5,
+      "y": 226.25,
+      "width": 140,
+      "height": 70,
+      "speed": 80,
+      "direction": "right",
+      "layer": "behind",
+      "_comment": "Nuvem (copia) (copia)",
+      "image": "nuvem.png"
+    },
+    {
+      "x": 981.25,
+      "y": 635,
+      "width": 140,
+      "height": 70,
+      "speed": 80,
+      "direction": "right",
+      "layer": "behind",
+      "_comment": "Nuvem (copia) (copia) (copia)",
+      "image": "nuvem.png"
+    }
+  ],
+  "bushes": [
+    {
+      "x": 996.111083984375,
+      "y": 1311.0000305175781,
+      "width": 100,
+      "height": 50,
+      "layer": "behind",
+      "support_index": 0,
+      "_comment": "Moita",
+      "image": "moita1.png"
+    },
+    {
+      "x": 590.2222595214844,
+      "y": 1250.8333435058594,
+      "width": 201,
+      "height": 119,
+      "layer": "front",
+      "support_index": 0,
+      "_comment": "Moita",
+      "image": "moita1.png"
+    },
+    {
+      "x": 1380,
+      "y": 1260,
+      "width": 277.77777099609375,
+      "height": 101.111083984375,
+      "layer": "front",
+      "support_index": 0,
+      "_comment": "Moita",
+      "image": "moita1.png"
+    },
+    {
+      "x": 4360,
+      "y": 1180,
+      "width": 372.22222900390625,
+      "height": 181.11111450195312,
+      "layer": "behind",
+      "support_index": 0,
+      "_comment": "Moita",
+      "image": "moita1.png"
+    },
+    {
+      "x": 922.0000610351562,
+      "y": 1312.5555725097656,
+      "width": 100,
+      "height": 50,
+      "layer": "behind",
+      "support_index": 0,
+      "_comment": "Moita",
+      "image": "moita2.png"
+    },
+    {
+      "x": 311.8887634277344,
+      "y": 1301.1111145019531,
+      "width": 308.8890075683594,
+      "height": 68.888916015625,
+      "layer": "front",
+      "support_index": 0,
+      "_comment": "Moita",
+      "image": "garden_fence_01.png",
+      "texture_mode": "stretch"
+    },
+    {
+      "x": 30.555694580078125,
+      "y": 1295.4445190429688,
+      "width": 308.8890075683594,
+      "height": 68.888916015625,
+      "layer": "front",
+      "support_index": 0,
+      "_comment": "Moita (copia)",
+      "image": "garden_fence_01.png",
+      "texture_mode": "stretch"
+    }
+  ],
+  "generics": []
+}

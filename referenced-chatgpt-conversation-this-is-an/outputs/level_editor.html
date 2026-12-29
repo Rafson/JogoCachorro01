@@ -17,6 +17,7 @@
     }
 
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
 
     body {
       margin: 0;
@@ -39,6 +40,27 @@
     h1, h2, p { margin: 0; }
     h1 { font-size: 22px; }
     header p { margin-top: 4px; color: #b9c8d1; font-size: 13px; }
+
+    .editor-tabs {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      padding: 0 18px;
+      background: #17212b;
+    }
+    .editor-tab-button {
+      min-width: 150px;
+      border: 0;
+      border-bottom: 4px solid transparent;
+      border-radius: 0;
+      color: #c9d5dc;
+      background: transparent;
+      font-weight: bold;
+    }
+    .editor-tab-button.active { color: white; border-bottom-color: var(--accent); }
+    .editor-panel { display: none; }
+    .editor-panel.active { display: grid; }
 
     .layout {
       display: grid;
@@ -123,6 +145,25 @@
     .element:active { cursor: grabbing; }
     .element.selected { outline: 3px solid var(--accent); outline-offset: 2px; z-index: 10; }
 
+    .resize-handle {
+      position: absolute;
+      z-index: 3;
+      width: 10px;
+      height: 10px;
+      border: 1px solid white;
+      background: var(--accent);
+      display: none;
+    }
+    .element.selected .resize-handle { display: block; }
+    .resize-handle[data-direction="n"] { top: -7px; left: calc(50% - 5px); cursor: ns-resize; }
+    .resize-handle[data-direction="ne"] { top: -7px; right: -7px; cursor: nesw-resize; }
+    .resize-handle[data-direction="e"] { top: calc(50% - 5px); right: -7px; cursor: ew-resize; }
+    .resize-handle[data-direction="se"] { right: -7px; bottom: -7px; cursor: nwse-resize; }
+    .resize-handle[data-direction="s"] { bottom: -7px; left: calc(50% - 5px); cursor: ns-resize; }
+    .resize-handle[data-direction="sw"] { bottom: -7px; left: -7px; cursor: nesw-resize; }
+    .resize-handle[data-direction="w"] { top: calc(50% - 5px); left: -7px; cursor: ew-resize; }
+    .resize-handle[data-direction="nw"] { top: -7px; left: -7px; cursor: nwse-resize; }
+
     .platform {
       min-width: 20px;
       min-height: 12px;
@@ -155,6 +196,23 @@
       background: #438a4b;
       box-shadow: 16px -8px 0 -3px #55a95b, 32px 0 0 -4px #34753c;
     }
+
+    .cloud.has-image, .bush.has-image {
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      opacity: 1;
+    }
+
+    .generic {
+      min-width: 12px;
+      min-height: 12px;
+      border: 2px dashed #526b7a;
+      background: rgba(255, 255, 255, .55);
+    }
+
+    .generic.has-image { border: 0; background: transparent; }
 
     .collision-card { padding: 10px; border: 2px solid var(--line); border-radius: 6px; }
     .collision-card.blue { border-color: #2882ff; }
@@ -276,10 +334,81 @@
     .subtab-panel.object-controls.active { display: grid; }
     .object-controls button { width: 100%; }
 
+    .configuration-panel {
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 18px;
+      padding: 18px;
+    }
+    .preview-frame, .configuration-sidebar {
+      border: 1px solid var(--line);
+      background: white;
+      box-shadow: 0 8px 24px rgba(23, 33, 43, 0.08);
+    }
+    .preview-frame { min-width: 0; padding: 16px; }
+    .preview-frame h2, .configuration-sidebar h2 { margin-bottom: 12px; }
+    .configuration-sidebar { padding: 16px; }
+    .configuration-sidebar .properties { grid-template-columns: 1fr; }
+    .configuration-sidebar .properties label { min-width: 0; }
+    .configuration-sidebar input { width: 100%; }
+
+    #title-preview {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1280 / 840;
+      overflow: hidden;
+      background-color: #111;
+      background-position: center;
+      background-size: 100% 100%;
+    }
+    #title-preview-logo {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: min(44%, 560px);
+      transform: translateX(-50%);
+    }
+    #title-preview-menu {
+      position: absolute;
+      top: 42%;
+      left: 50%;
+      display: grid;
+      width: min(38%, 484px);
+      transform: translateX(-50%);
+    }
+    #title-preview-menu img { display: block; width: 100%; }
+    #title-preview-overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      gap: 18px;
+      text-align: center;
+      color: white;
+      background: rgba(0, 0, 0, .8);
+    }
+    #title-preview-overlay strong { color: #ffc943; font-size: 28px; }
+    .preview-mode { display: flex; gap: 6px; margin-bottom: 12px; }
+    .preview-mode button.active { color: white; border-color: var(--accent); background: var(--accent); }
+
+    #background-preview {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 2px solid #6ca8c8;
+      background: var(--sky);
+      cursor: grab;
+      touch-action: none;
+    }
+    #background-preview:active { cursor: grabbing; }
+    .layer-selector { display: grid; gap: 8px; margin-bottom: 16px; }
+    .layer-selector button.active { color: white; border-color: var(--accent); background: var(--accent); }
+    .editor-panel:not(.active) { display: none; }
+
     @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
+      .layout, .configuration-panel { grid-template-columns: 1fr; }
       .sidebar { order: -1; }
       header { align-items: flex-start; flex-direction: column; }
+      .editor-tabs { overflow-x: auto; }
     }
   </style>
 </head>
@@ -287,11 +416,17 @@
   <header>
     <div>
       <h1>Editor visual da fase</h1>
-      <p>Arraste plataformas e itens. As coordenadas sao medidas em pixels do mundo do jogo.</p>
+      <p>Arraste os objetos. Use Ctrl ou Shift para selecionar varios e as alcas para redimensionar.</p>
     </div>
   </header>
 
-  <main class="layout">
+  <nav class="editor-tabs" aria-label="Areas do editor">
+    <button class="editor-tab-button active" data-editor-tab="game-editor">JOGO</button>
+    <button class="editor-tab-button" data-editor-tab="title-editor">TELA INICIAL</button>
+    <button class="editor-tab-button" data-editor-tab="background-editor">BACKGROUND</button>
+  </nav>
+
+  <main id="game-editor" class="layout editor-panel active">
     <section class="workspace">
       <div class="canvas-wrap">
         <div id="stage"><span class="stage-label"></span></div>
@@ -303,7 +438,10 @@
         <button class="main-tab-button active" data-main-tab="game-tab">Jogo</button>
         <button class="main-tab-button" data-main-tab="characters-tab">Personagens</button>
       </nav>
-      <button id="side-delete-selected" class="danger" hidden>Excluir selecionado</button>
+      <div id="selection-actions" hidden>
+        <button id="side-duplicate-selected">Duplicar selecionado</button>
+        <button id="side-delete-selected" class="danger">Excluir selecionado</button>
+      </div>
       <section id="game-tab" class="main-tab-panel active">
       <nav class="tabs" aria-label="Opcoes do jogo">
         <button class="tab-button active" data-tab="element-tab">Elemento</button>
@@ -348,6 +486,7 @@
       </section>
       <section id="json-tab" class="tab-panel">
         <h2>Json</h2>
+        <button id="new-screen-button">Nova tela</button>
         <button id="generate-button" class="primary">Gerar JSON</button>
         <button id="apply-json-button">Aplicar JSON</button>
         <button id="save-json-button" class="primary">Salvar JSON</button>
@@ -385,6 +524,7 @@
         <div id="scenery-tab" class="subtab-panel object-controls">
           <button id="side-add-cloud">+ Nuvem</button>
           <button id="side-add-bush">+ Moita</button>
+          <button id="side-add-generic">+ Generico</button>
         </div>
       </section>
       <section id="screen-tab" class="tab-panel">
@@ -424,9 +564,63 @@
           <button class="character-select" data-character="3">Personagem 3</button>
         </div>
         <div class="collision-card blue"><strong>Personagem 1</strong><h3>Vida</h3><div class="properties"><label>Vida maxima<input id="health-1-max" type="number" min="1"></label></div><h3>Caixa de colisao</h3><div class="properties"><label>Largura<input id="collision-1-width" type="number" min="1"></label><label>Altura<input id="collision-1-height" type="number" min="1"></label></div><h3>Colisao do latido</h3><div class="properties"><label>Largura<input id="bark-1-width" type="number" min="1"></label><label>Altura<input id="bark-1-height" type="number" min="1"></label><label>Deslocamento X<input id="bark-1-offset-x" type="number" step="1"></label><label>Deslocamento Y<input id="bark-1-offset-y" type="number" step="1"></label></div></div>
-        <div class="collision-card red"><strong>Personagem 2</strong><h3>Vida</h3><div class="properties"><label>Vida maxima<input id="health-2-max" type="number" min="1"></label></div><h3>Caixa de colisao</h3><div class="properties"><label>Largura<input id="collision-2-width" type="number" min="1"></label><label>Altura<input id="collision-2-height" type="number" min="1"></label></div><h3>Colisao do latido</h3><div class="properties"><label>Largura<input id="bark-2-width" type="number" min="1"></label><label>Altura<input id="bark-2-height" type="number" min="1"></label><label>Deslocamento X<input id="bark-2-offset-x" type="number" step="1"></label><label>Deslocamento Y<input id="bark-2-offset-y" type="number" step="1"></label></div></div>
+        <div class="collision-card red"><strong>Personagem 2</strong><h3>Vida</h3><div class="properties"><label>Vida maxima<input id="health-2-max" type="number" min="1"></label></div><h3>Caixa de colisao</h3><div class="properties"><label>Largura<input id="collision-2-width" type="number" min="1"></label><label>Altura<input id="collision-2-height" type="number" min="1"></label></div><h3>Colisao do latido</h3><div class="properties"><label>Largura<input id="bark-2-width" type="number" min="1"></label><label>Altura<input id="bark-2-height" type="number" min="1"></label><label>Deslocamento X<input id="bark-2-offset-x" type="number" step="1"></label><label>Deslocamento Y<input id="bark-2-offset-y" type="number" step="1"></label></div><h3>Caixa de colisao das costas</h3><div class="properties"><label>Largura<input id="back-2-width" type="number" min="1"></label><label>Altura<input id="back-2-height" type="number" min="1"></label><label>Deslocamento X<input id="back-2-offset-x" type="number" step="1"></label><label>Deslocamento Y<input id="back-2-offset-y" type="number" step="1"></label></div></div>
         <div class="collision-card green"><strong>Personagem 3</strong><h3>Vida</h3><div class="properties"><label>Vida maxima<input id="health-3-max" type="number" min="1"></label></div><h3>Caixa de colisao</h3><div class="properties"><label>Largura<input id="collision-3-width" type="number" min="1"></label><label>Altura<input id="collision-3-height" type="number" min="1"></label></div><h3>Colisao do latido</h3><div class="properties"><label>Largura<input id="bark-3-width" type="number" min="1"></label><label>Altura<input id="bark-3-height" type="number" min="1"></label><label>Deslocamento X<input id="bark-3-offset-x" type="number" step="1"></label><label>Deslocamento Y<input id="bark-3-offset-y" type="number" step="1"></label></div></div>
       </section>
+    </aside>
+  </main>
+
+  <main id="title-editor" class="configuration-panel editor-panel">
+    <section class="preview-frame">
+      <h2>Previa da tela inicial</h2>
+      <div class="preview-mode">
+        <button class="title-preview-mode active" data-title-mode="menu">Menu</button>
+        <button class="title-preview-mode" data-title-mode="options">Opcoes</button>
+        <button class="title-preview-mode" data-title-mode="credits">Creditos</button>
+      </div>
+      <div id="title-preview">
+        <img id="title-preview-logo" alt="Logo da tela inicial">
+        <div id="title-preview-menu"></div>
+        <div id="title-preview-overlay" hidden><strong></strong><span></span></div>
+      </div>
+    </section>
+    <aside class="configuration-sidebar">
+      <h2>Tela inicial e creditos</h2>
+      <div id="title-settings" class="properties">
+        <label>Imagem de fundo<input data-title-setting="background"></label>
+        <label>Logo<input data-title-setting="logo"></label>
+        <label>Novo Jogo<input data-title-setting="new_game"></label>
+        <label>Novo Jogo selecionado<input data-title-setting="new_game_highlight"></label>
+        <label>Opcoes<input data-title-setting="options"></label>
+        <label>Opcoes selecionado<input data-title-setting="options_highlight"></label>
+        <label>Creditos<input data-title-setting="credits"></label>
+        <label>Creditos selecionado<input data-title-setting="credits_highlight"></label>
+        <label>Sair<input data-title-setting="exit"></label>
+        <label>Sair selecionado<input data-title-setting="exit_highlight"></label>
+        <label>Texto de creditos<input data-title-setting="credits_text"></label>
+      </div>
+    </aside>
+  </main>
+
+  <main id="background-editor" class="configuration-panel editor-panel">
+    <section class="preview-frame">
+      <h2 id="background-preview-title">Previa do background</h2>
+      <canvas id="background-preview" width="1280" height="720"></canvas>
+      <p class="hint">Arraste a camada selecionada. O deslocamento acompanha o fator de parallax.</p>
+    </section>
+    <aside class="configuration-sidebar">
+      <h2>Camadas de parallax</h2>
+      <div class="layer-selector">
+        <button class="background-layer-button active" data-layer-index="0">Ceu</button>
+        <button class="background-layer-button" data-layer-index="1">Montanha</button>
+        <button class="background-layer-button" data-layer-index="2">Floresta</button>
+      </div>
+      <div class="properties">
+        <label>Imagem<input id="background-layer-image"></label>
+        <label>Fator<input id="background-layer-factor" type="number" min="0" step="0.01"></label>
+        <label>Posicao X<input id="background-layer-x" type="number" step="1"></label>
+        <label>Posicao Y<input id="background-layer-y" type="number" step="1"></label>
+      </div>
     </aside>
   </main>
 
@@ -439,12 +633,26 @@
       characters: [],
       character_collisions: { character_1: { width: 44, height: 48 }, character_2: { width: 58, height: 70 }, character_3: { width: 25, height: 29 } },
       bark_collisions: { character_1: { width: 154, height: 168, offset_x: -55, offset_y: -60 }, character_2: { width: 203, height: 245, offset_x: -72, offset_y: -88 }, character_3: { width: 88, height: 102, offset_x: -32, offset_y: -36 } },
+      back_collisions: { character_2: { width: 110, height: 16, offset_x: 10, offset_y: -14 } },
       character_health: { character_1: { max: 100 }, character_2: { max: 150 }, character_3: { max: 75 } },
       parallax: [
-        { _comment: "Camada mais distante: ceu.", image: "image/level01/01_ceu.png", factor: 0.1 },
-        { _comment: "Camada intermediaria: montanha.", image: "image/level01/02_montanha.png", factor: 0.35 },
-        { _comment: "Camada mais proxima: floresta.", image: "image/level01/03_floresta.png", factor: 0.65 }
+        { _comment: "Camada mais distante: ceu.", image: "image/level01/01_ceu.png", factor: 0.1, x: 0, y: 0 },
+        { _comment: "Camada intermediaria: montanha.", image: "image/level01/02_montanha.png", factor: 0.35, x: 0, y: 0 },
+        { _comment: "Camada mais proxima: floresta.", image: "image/level01/03_floresta.png", factor: 0.65, x: 0, y: 0 }
       ],
+      title_screen: {
+        background: "titlecreen_sprites/title_background.png",
+        logo: "titlecreen_sprites/title_logo.png",
+        new_game: "titlecreen_sprites/01A_item_menu_novojogo.png",
+        new_game_highlight: "titlecreen_sprites/01B_item_menu_novojogo_highlight.png",
+        options: "titlecreen_sprites/02A_item_menu_opcoes.png",
+        options_highlight: "titlecreen_sprites/02B_item_menu_opcoes_highlight.png",
+        credits: "titlecreen_sprites/03A_item_menu_creditos.png",
+        credits_highlight: "titlecreen_sprites/03B_item_menu_creditos_highlight.png",
+        exit: "titlecreen_sprites/04A_item_menu_sair.png",
+        exit_highlight: "titlecreen_sprites/04B_item_menu_sair_highlight.png",
+        credits_text: "Feito por Rafson Rafael Silva Agosto/2026"
+      },
       platforms: [
         { _comment: "Chao inicial", x: 0, y: 470, width: 260, height: 70 },
         { _comment: "Chao depois do primeiro buraco", x: 330, y: 470, width: 210, height: 70 },
@@ -472,16 +680,35 @@
     let levelVersion = DEFAULT_LEVEL.version;
     let showCollisionBoxes = false;
     let selected = null;
+    const selectedElements = new Set();
     let characterCollisions = structuredClone(DEFAULT_LEVEL.character_collisions);
     let barkCollisions = structuredClone(DEFAULT_LEVEL.bark_collisions);
+    let backCollisions = structuredClone(DEFAULT_LEVEL.back_collisions);
     let characterHealth = structuredClone(DEFAULT_LEVEL.character_health);
     let parallaxLayers = structuredClone(DEFAULT_LEVEL.parallax);
+    let titleScreen = structuredClone(DEFAULT_LEVEL.title_screen);
+    let selectedBackgroundLayer = 0;
+    let titlePreviewMode = "menu";
     let jsonFileHandle = null;
     let nextId = 1;
 
+    const DEFAULT_SIZES = {
+      platform: [160, 28],
+      moving_platform: [180, 32],
+      cloud: [140, 70],
+      bush: [100, 50],
+      generic: [100, 100],
+      item: [22, 22],
+      player_spawn: [34, 40],
+      level_end: [34, 40],
+      character_1: [38, 42],
+      character_2: [38, 42],
+      character_3: [38, 42]
+    };
+
     function snap(value) {
       const size = Number(gridSize.value);
-      return size === 1 ? value : Math.round(value / size) * size;
+      return size === 1 ? Math.round(value) : Math.round(value / size) * size;
     }
 
     function applyWorldSize() {
@@ -492,6 +719,7 @@
       document.querySelector("#side-world-width").value = worldWidth;
       document.querySelector("#side-world-height").value = worldHeight;
       document.querySelector(".stage-label").textContent = `Mundo do jogo - ${worldWidth} x ${worldHeight} px`;
+      renderBackgroundPreview();
     }
 
     function updateCollisionFields() {
@@ -505,6 +733,13 @@
         document.querySelector(`#bark-${number}-offset-x`).value = barkCollision.offset_x;
         document.querySelector(`#bark-${number}-offset-y`).value = barkCollision.offset_y;
         document.querySelector(`#health-${number}-max`).value = characterHealth[`character_${number}`].max;
+        const backCollision = backCollisions[`character_${number}`];
+        if (backCollision) {
+          document.querySelector(`#back-${number}-width`).value = backCollision.width;
+          document.querySelector(`#back-${number}-height`).value = backCollision.height;
+          document.querySelector(`#back-${number}-offset-x`).value = backCollision.offset_x;
+          document.querySelector(`#back-${number}-offset-y`).value = backCollision.offset_y;
+        }
       });
     }
 
@@ -513,9 +748,95 @@
         document.querySelector(`#parallax-${index + 1}-image`).value = layer.image;
         document.querySelector(`#parallax-${index + 1}-factor`).value = layer.factor;
       });
+      updateBackgroundFields();
+      renderBackgroundPreview();
+    }
+
+    function updateTitleScreenFields() {
+      document.querySelectorAll("[data-title-setting]").forEach(input => {
+        input.value = titleScreen[input.dataset.titleSetting] || "";
+      });
+      renderTitlePreview();
+    }
+
+    function renderTitlePreview() {
+      const preview = document.querySelector("#title-preview");
+      preview.style.backgroundImage = `url("${getTexturePreviewPath(titleScreen.background)}")`;
+      document.querySelector("#title-preview-logo").src = getTexturePreviewPath(titleScreen.logo);
+      const menu = document.querySelector("#title-preview-menu");
+      menu.replaceChildren();
+      ["new_game", "options", "credits", "exit"].forEach((name, index) => {
+        const image = document.createElement("img");
+        image.alt = name;
+        image.src = getTexturePreviewPath(titleScreen[index === 0 ? `${name}_highlight` : name]);
+        menu.appendChild(image);
+      });
+      const overlay = document.querySelector("#title-preview-overlay");
+      overlay.hidden = titlePreviewMode === "menu";
+      if (titlePreviewMode !== "menu") {
+        overlay.querySelector("strong").textContent = titlePreviewMode === "options" ? "Opcoes" : "Creditos";
+        overlay.querySelector("span").textContent = titlePreviewMode === "options" ? "Em construcao" : titleScreen.credits_text;
+      }
+    }
+
+    const backgroundImageCache = new Map();
+
+    function getBackgroundImage(path) {
+      if (!path) return null;
+      if (!backgroundImageCache.has(path)) {
+        const image = new Image();
+        image.onload = renderBackgroundPreview;
+        image.src = getTexturePreviewPath(path);
+        backgroundImageCache.set(path, image);
+      }
+      return backgroundImageCache.get(path);
+    }
+
+    function updateBackgroundFields() {
+      const layer = parallaxLayers[selectedBackgroundLayer];
+      if (!layer) return;
+      document.querySelector("#background-layer-image").value = layer.image || "";
+      document.querySelector("#background-layer-factor").value = layer.factor ?? 0;
+      document.querySelector("#background-layer-x").value = layer.x || 0;
+      document.querySelector("#background-layer-y").value = layer.y || 0;
+    }
+
+    function renderBackgroundPreview() {
+      const canvas = document.querySelector("#background-preview");
+      const previewScale = Math.min(1, 1600 / worldWidth, 900 / worldHeight);
+      const previewWidth = Math.max(1, Math.round(worldWidth * previewScale));
+      const previewHeight = Math.max(1, Math.round(worldHeight * previewScale));
+      if (canvas.width !== previewWidth || canvas.height !== previewHeight) {
+        canvas.width = previewWidth;
+        canvas.height = previewHeight;
+      }
+      canvas.style.aspectRatio = `${worldWidth} / ${worldHeight}`;
+      document.querySelector("#background-preview-title").textContent = `Previa do background - ${worldWidth} x ${worldHeight}`;
+      const context = canvas.getContext("2d");
+      context.fillStyle = "#92d0f5";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      parallaxLayers.forEach((layer, index) => {
+        const image = getBackgroundImage(layer.image);
+        if (!image?.complete || !image.naturalWidth) return;
+        const imageWidth = image.naturalWidth * previewScale;
+        const imageHeight = image.naturalHeight * previewScale;
+        const offsetX = (Number(layer.x) || 0) * previewScale;
+        const offsetY = (Number(layer.y) || 0) * previewScale;
+        const startX = ((offsetX % imageWidth) + imageWidth) % imageWidth - imageWidth;
+        const y = canvas.height - imageHeight + offsetY;
+        for (let x = startX; x < canvas.width; x += imageWidth) {
+          context.drawImage(image, x, y, imageWidth, imageHeight);
+        }
+        if (index === selectedBackgroundLayer) {
+          context.strokeStyle = "rgba(224, 91, 63, .9)";
+          context.lineWidth = Math.max(2, 4 * previewScale);
+          context.strokeRect(startX, y, imageWidth, imageHeight);
+        }
+      });
     }
 
     function addElement(type, data) {
+      const defaultSize = DEFAULT_SIZES[type] || [40, 40];
       const element = {
         ...data,
         id: nextId++,
@@ -523,7 +844,8 @@
         _comment: data._comment || getDefaultComment(type),
         x: data.x,
         y: data.y,
-        ...(type === "platform" || type === "moving_platform" || type === "cloud" || type === "bush" || type === "item" ? { width: data.width, height: data.height } : {})
+        width: Math.max(1, Number(data.width) || defaultSize[0]),
+        height: Math.max(1, Number(data.height) || defaultSize[1])
       };
       elements.push(element);
       renderElement(element);
@@ -536,6 +858,7 @@
         moving_platform: "Plataforma Movel",
         cloud: "Nuvem",
         bush: "Moita",
+        generic: "Generico",
         item: "Novo Item",
         character_1: "Personagem 1",
         character_2: "Personagem 2",
@@ -641,6 +964,15 @@
       } else if (getCharacterSymbol(element.type)) {
         node.textContent = getCharacterSymbol(element.type);
       }
+      if (selectedElements.has(element)) {
+        ["n", "ne", "e", "se", "s", "sw", "w", "nw"].forEach(direction => {
+          const handle = document.createElement("span");
+          handle.className = "resize-handle";
+          handle.dataset.direction = direction;
+          handle.addEventListener("pointerdown", startResize);
+          node.appendChild(handle);
+        });
+      }
       node.style.left = `${element.x}px`;
       node.style.top = `${element.y}px`;
       const texturePreview = element.preview_image || getTexturePreviewPath(element.image);
@@ -653,15 +985,22 @@
       node.style.setProperty("--texture-scale-x", scaleX / 100);
       node.style.setProperty("--texture-scale-y", scaleY / 100);
       applyTextureStyle(node, texturePreview, textureMode, scaleX, scaleY);
-      if (["platform", "moving_platform", "cloud", "bush", "item"].includes(element.type)) {
-        node.style.width = `${element.width}px`;
-        node.style.height = `${element.height}px`;
-      }
-      node.classList.toggle("selected", selected === element);
+      node.style.width = `${element.width}px`;
+      node.style.height = `${element.height}px`;
+      node.classList.toggle("selected", selectedElements.has(element));
     }
 
-    function selectElement(element) {
-      selected = element;
+    function selectElement(element, additive = false) {
+      if (!additive) selectedElements.clear();
+      if (element && additive && selectedElements.has(element)) {
+        selectedElements.delete(element);
+        selected = [...selectedElements].at(-1) || null;
+      } else if (element) {
+        selectedElements.add(element);
+        selected = element;
+      } else {
+        selected = null;
+      }
       elements.forEach(renderElement);
       updateProperties();
       if (element) {
@@ -680,17 +1019,18 @@
       if (!selected) {
         empty.hidden = false;
         properties.hidden = true;
-        document.querySelector("#side-delete-selected").hidden = true;
+        document.querySelector("#selection-actions").hidden = true;
         return;
       }
       empty.hidden = true;
       properties.hidden = false;
-      document.querySelector("#side-delete-selected").hidden = false;
+      document.querySelector("#selection-actions").hidden = false;
       const typeLabels = {
         platform: "Plataforma",
         moving_platform: "Plataforma Movel",
         cloud: "Nuvem",
         bush: "Moita",
+        generic: "Generico",
         item: "Item",
         player_spawn: "Posicao inicial",
         level_end: "Final da tela",
@@ -707,7 +1047,7 @@
       document.querySelector("#property-texture-scale-x").value = selected.texture_scale_x || 100;
       document.querySelector("#property-texture-scale-y").value = selected.texture_scale_y || 100;
       document.querySelector("#property-rotation").value = selected.rotation || 0;
-      const isSized = ["platform", "moving_platform", "cloud", "bush", "item"].includes(selected.type);
+      const isSized = true;
       const isCloud = selected.type === "cloud";
       const isBush = selected.type === "bush";
       document.querySelector("#width-field").hidden = !isSized;
@@ -758,11 +1098,15 @@
       event.preventDefault();
       const node = event.currentTarget;
       const element = elements.find(item => item.id === Number(node.dataset.id));
-      selectElement(element);
+      const additive = event.ctrlKey || event.shiftKey;
+      if (additive) selectElement(element, true);
+      else if (!selectedElements.has(element)) selectElement(element);
+      if (!selectedElements.has(element)) return;
       let dragging = true;
       const stageRect = stage.getBoundingClientRect();
       const offsetX = event.clientX - stageRect.left - element.x;
       const offsetY = event.clientY - stageRect.top - element.y;
+      const startPositions = new Map([...selectedElements].map(item => [item, { x: item.x, y: item.y }]));
       node.setPointerCapture(event.pointerId);
 
       function move(pointerEvent) {
@@ -771,11 +1115,21 @@
           return;
         }
         const currentStageRect = stage.getBoundingClientRect();
-        element.x = snap(pointerEvent.clientX - currentStageRect.left - offsetX);
-        element.y = snap(pointerEvent.clientY - currentStageRect.top - offsetY);
-        element.x = Math.max(0, Math.min(worldWidth - (element.width || 22), element.x));
-        element.y = Math.max(0, Math.min(worldHeight - (element.height || 22), element.y));
-        renderElement(element);
+        const targetX = snap(pointerEvent.clientX - currentStageRect.left - offsetX);
+        const targetY = snap(pointerEvent.clientY - currentStageRect.top - offsetY);
+        const selectedItems = [...selectedElements];
+        const minimumDeltaX = Math.max(...selectedItems.map(item => -startPositions.get(item).x));
+        const maximumDeltaX = Math.min(...selectedItems.map(item => worldWidth - item.width - startPositions.get(item).x));
+        const minimumDeltaY = Math.max(...selectedItems.map(item => -startPositions.get(item).y));
+        const maximumDeltaY = Math.min(...selectedItems.map(item => worldHeight - item.height - startPositions.get(item).y));
+        const deltaX = Math.max(minimumDeltaX, Math.min(maximumDeltaX, targetX - startPositions.get(element).x));
+        const deltaY = Math.max(minimumDeltaY, Math.min(maximumDeltaY, targetY - startPositions.get(element).y));
+        selectedItems.forEach(item => {
+          const start = startPositions.get(item);
+          item.x = start.x + deltaX;
+          item.y = start.y + deltaY;
+          renderElement(item);
+        });
         updateProperties();
       }
 
@@ -794,19 +1148,71 @@
       node.addEventListener("lostpointercapture", stop);
     }
 
+    function startResize(event) {
+      if (event.button !== 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const handle = event.currentTarget;
+      const node = handle.parentElement;
+      const element = elements.find(item => item.id === Number(node.dataset.id));
+      const direction = handle.dataset.direction;
+      const start = { x: element.x, y: element.y, width: element.width, height: element.height };
+      const pointerStart = { x: event.clientX, y: event.clientY };
+      handle.setPointerCapture(event.pointerId);
+
+      function move(pointerEvent) {
+        const deltaX = pointerEvent.clientX - pointerStart.x;
+        const deltaY = pointerEvent.clientY - pointerStart.y;
+        let left = start.x;
+        let top = start.y;
+        let right = start.x + start.width;
+        let bottom = start.y + start.height;
+        if (direction.includes("w")) left = snap(Math.min(right - 1, start.x + deltaX));
+        if (direction.includes("e")) right = snap(Math.max(left + 1, start.x + start.width + deltaX));
+        if (direction.includes("n")) top = snap(Math.min(bottom - 1, start.y + deltaY));
+        if (direction.includes("s")) bottom = snap(Math.max(top + 1, start.y + start.height + deltaY));
+        element.x = Math.max(0, left);
+        element.y = Math.max(0, top);
+        element.width = Math.max(1, Math.min(worldWidth - element.x, right - element.x));
+        element.height = Math.max(1, Math.min(worldHeight - element.y, bottom - element.y));
+        node.style.left = `${element.x}px`;
+        node.style.top = `${element.y}px`;
+        node.style.width = `${element.width}px`;
+        node.style.height = `${element.height}px`;
+        const texturePreview = element.preview_image || getTexturePreviewPath(element.image);
+        applyTextureStyle(node, texturePreview, element.texture_mode || "stretch", element.texture_scale_x || 100, element.texture_scale_y || 100);
+        updateProperties();
+      }
+
+      function stop() {
+        renderElement(element);
+        handle.removeEventListener("pointermove", move);
+        handle.removeEventListener("pointerup", stop);
+        handle.removeEventListener("pointercancel", stop);
+      }
+
+      handle.addEventListener("pointermove", move);
+      handle.addEventListener("pointerup", stop);
+      handle.addEventListener("pointercancel", stop);
+    }
+
     function loadLevel(levelData) {
       stage.querySelectorAll(".element").forEach(element => element.remove());
       elements.length = 0;
+      selectedElements.clear();
       nextId = 1;
       worldWidth = levelData.world?.width || DEFAULT_LEVEL.world.width;
       worldHeight = levelData.world?.height || DEFAULT_LEVEL.world.height;
       levelVersion = levelData.version || DEFAULT_LEVEL.version;
       characterCollisions = structuredClone(levelData.character_collisions || DEFAULT_LEVEL.character_collisions);
       barkCollisions = structuredClone(levelData.bark_collisions || DEFAULT_LEVEL.bark_collisions);
+      backCollisions = structuredClone(levelData.back_collisions || DEFAULT_LEVEL.back_collisions);
       characterHealth = structuredClone(levelData.character_health || DEFAULT_LEVEL.character_health);
-      parallaxLayers = structuredClone(levelData.parallax || DEFAULT_LEVEL.parallax);
+      parallaxLayers = structuredClone(levelData.parallax || DEFAULT_LEVEL.parallax).map(layer => ({ x: 0, y: 0, ...layer }));
+      titleScreen = { ...structuredClone(DEFAULT_LEVEL.title_screen), ...(levelData.title_screen || {}) };
       updateCollisionFields();
       updateParallaxFields();
+      updateTitleScreenFields();
       showCollisionBoxes = Boolean(levelData.world?.show_collision_boxes);
       document.querySelector("#show-collision-boxes").checked = showCollisionBoxes;
       applyWorldSize();
@@ -820,7 +1226,45 @@
       levelData.items.forEach(data => addElement("item", { ...data }));
       (levelData.clouds || []).forEach(data => addElement("cloud", { ...data }));
       (levelData.bushes || []).forEach(data => addElement("bush", { ...data }));
+      (levelData.generics || []).forEach(data => addElement("generic", { ...data }));
       selectElement(null);
+    }
+
+    function createNewScreen() {
+      const groundHeight = 70;
+      const groundY = DEFAULT_LEVEL.world.height - groundHeight;
+      return {
+        version: DEFAULT_LEVEL.version,
+        world: { ...structuredClone(DEFAULT_LEVEL.world), show_collision_boxes: false },
+        player_spawn: { _comment: "Personagem 1", x: 100, y: groundY - DEFAULT_LEVEL.character_collisions.character_1.height },
+        level_end: { _comment: "Final da tela", x: DEFAULT_LEVEL.world.width - 80, y: groundY - DEFAULT_SIZES.level_end[1] },
+        characters: [
+          { type: "character_2", _comment: "Personagem 2", x: 260, y: groundY - DEFAULT_LEVEL.character_collisions.character_2.height },
+          { type: "character_3", _comment: "Personagem 3", x: 420, y: groundY - DEFAULT_LEVEL.character_collisions.character_3.height }
+        ],
+        character_collisions: structuredClone(DEFAULT_LEVEL.character_collisions),
+        bark_collisions: structuredClone(DEFAULT_LEVEL.bark_collisions),
+        back_collisions: structuredClone(DEFAULT_LEVEL.back_collisions),
+        character_health: structuredClone(DEFAULT_LEVEL.character_health),
+        parallax: structuredClone(DEFAULT_LEVEL.parallax),
+        title_screen: structuredClone(DEFAULT_LEVEL.title_screen),
+        platforms: [
+          { _comment: "Chao", x: 0, y: groundY, width: DEFAULT_LEVEL.world.width, height: groundHeight }
+        ],
+        items: [],
+        clouds: [],
+        bushes: [],
+        generics: []
+      };
+    }
+
+    function newScreen() {
+      loadLevel(createNewScreen());
+      jsonFileHandle = null;
+      generateJson();
+      document.querySelectorAll(".tab-button").forEach(button => button.classList.toggle("active", button.dataset.tab === "json-tab"));
+      document.querySelectorAll(".tab-panel").forEach(panel => panel.classList.toggle("active", panel.id === "json-tab"));
+      document.querySelector("#status").textContent = "Nova tela criada. Salve o JSON para manter as alteracoes.";
     }
 
     async function loadLatestLevel() {
@@ -859,8 +1303,10 @@
         world: { width: worldWidth, height: worldHeight, show_collision_boxes: showCollisionBoxes },
         character_collisions: characterCollisions,
         bark_collisions: barkCollisions,
+        back_collisions: backCollisions,
         character_health: characterHealth,
         parallax: parallaxLayers,
+        title_screen: titleScreen,
         player_spawn: (() => {
           const { id, type, preview_image, ...data } = elements.find(item => item.type === "player_spawn") || DEFAULT_LEVEL.player_spawn;
           return data;
@@ -878,6 +1324,7 @@
         items: elements.filter(item => item.type === "item").map(({ id, type, preview_image, ...data }) => data)
         ,clouds: elements.filter(item => item.type === "cloud").map(({ id, type, preview_image, ...data }) => data)
         ,bushes: elements.filter(item => item.type === "bush").map(({ id, type, preview_image, ...data }) => data)
+        ,generics: elements.filter(item => item.type === "generic").map(({ id, type, preview_image, ...data }) => data)
       }, null, 2);
     }
 
@@ -966,7 +1413,7 @@
     });
     document.querySelector("#side-add-cloud").addEventListener("click", () => {
       const position = getNewElementPosition(140, 70);
-      addElement("cloud", { ...position, width: 140, height: 70, speed: 25, direction: "right", layer: "behind" });
+      addElement("cloud", { ...position, width: 140, height: 70, speed: 25, direction: "right", layer: "behind", image: "nuvem.png" });
     });
     document.querySelector("#side-add-bush").addEventListener("click", () => {
       const position = getNewElementPosition(100, 50);
@@ -975,8 +1422,13 @@
         width: 100,
         height: 50,
         layer: "behind",
-        support_index: 0
+        support_index: 0,
+        image: "moita1.png"
       });
+    });
+    document.querySelector("#side-add-generic").addEventListener("click", () => {
+      const position = getNewElementPosition(100, 100);
+      addElement("generic", { ...position, width: 100, height: 100, layer: "behind" });
     });
 
     function addCharacter(type, offsetX = 0) {
@@ -1007,11 +1459,33 @@
       addOrSelectMarker("level_end", { ...position, _comment: "Final da tela" });
     });
     document.querySelector("#side-delete-selected").addEventListener("click", () => {
-      if (!selected) return;
-      const index = elements.indexOf(selected);
-      elements.splice(index, 1);
-      document.querySelector(`[data-id="${selected.id}"]`).remove();
+      if (!selectedElements.size) return;
+      [...selectedElements].forEach(element => {
+        elements.splice(elements.indexOf(element), 1);
+        document.querySelector(`[data-id="${element.id}"]`)?.remove();
+      });
       selectElement(null);
+    });
+    document.querySelector("#side-duplicate-selected").addEventListener("click", () => {
+      if (!selectedElements.size) return;
+      const copies = [...selectedElements].map(element => {
+        const { id, preview_image, ...data } = element;
+        const copy = {
+          ...structuredClone(data),
+          id: nextId++,
+          x: Math.min(worldWidth - element.width, element.x + 20),
+          y: Math.min(worldHeight - element.height, element.y + 20),
+          _comment: `${element._comment} (copia)`
+        };
+        elements.push(copy);
+        renderElement(copy);
+        return copy;
+      });
+      selectedElements.clear();
+      copies.forEach(copy => selectedElements.add(copy));
+      selected = copies.at(-1);
+      elements.forEach(renderElement);
+      updateProperties();
     });
     document.querySelector("#side-world-width").addEventListener("input", event => {
       worldWidth = Number(event.target.value);
@@ -1027,9 +1501,14 @@
     [1, 2, 3].forEach(number => {
       document.querySelector(`#parallax-${number}-image`).addEventListener("input", event => {
         parallaxLayers[number - 1].image = event.target.value;
+        backgroundImageCache.delete(event.target.value);
+        updateBackgroundFields();
+        renderBackgroundPreview();
       });
       document.querySelector(`#parallax-${number}-factor`).addEventListener("input", event => {
         parallaxLayers[number - 1].factor = Math.max(0, Number(event.target.value) || 0);
+        updateBackgroundFields();
+        renderBackgroundPreview();
       });
     });
     [1, 2, 3].forEach(number => {
@@ -1046,6 +1525,13 @@
           const key = dimension.replace("-", "_");
           barkCollisions[`character_${number}`][key] = Number(event.target.value) || 0;
         });
+        const backInput = document.querySelector(`#back-${number}-${dimension}`);
+        if (backInput) {
+          backInput.addEventListener("input", event => {
+            const key = dimension.replace("-", "_");
+            backCollisions[`character_${number}`][key] = Number(event.target.value) || 0;
+          });
+        }
       });
     });
     document.querySelectorAll(".tab-button").forEach(button => {
@@ -1064,6 +1550,73 @@
         document.querySelector(`#${button.dataset.mainTab}`).classList.add("active");
       });
     });
+    document.querySelectorAll(".editor-tab-button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".editor-tab-button").forEach(item => item.classList.remove("active"));
+        document.querySelectorAll(".editor-panel").forEach(panel => panel.classList.remove("active"));
+        button.classList.add("active");
+        document.querySelector(`#${button.dataset.editorTab}`).classList.add("active");
+        if (button.dataset.editorTab === "background-editor") renderBackgroundPreview();
+      });
+    });
+    document.querySelectorAll(".title-preview-mode").forEach(button => {
+      button.addEventListener("click", () => {
+        titlePreviewMode = button.dataset.titleMode;
+        document.querySelectorAll(".title-preview-mode").forEach(item => item.classList.toggle("active", item === button));
+        renderTitlePreview();
+      });
+    });
+    document.querySelectorAll("[data-title-setting]").forEach(input => {
+      input.addEventListener("input", () => {
+        titleScreen[input.dataset.titleSetting] = input.value;
+        renderTitlePreview();
+      });
+    });
+    document.querySelectorAll(".background-layer-button").forEach(button => {
+      button.addEventListener("click", () => {
+        selectedBackgroundLayer = Number(button.dataset.layerIndex);
+        document.querySelectorAll(".background-layer-button").forEach(item => item.classList.toggle("active", item === button));
+        updateBackgroundFields();
+        renderBackgroundPreview();
+      });
+    });
+    ["image", "factor", "x", "y"].forEach(property => {
+      document.querySelector(`#background-layer-${property}`).addEventListener("input", event => {
+        const layer = parallaxLayers[selectedBackgroundLayer];
+        const previousImage = layer.image;
+        layer[property] = property === "image" ? event.target.value : Number(event.target.value) || 0;
+        if (property === "image") backgroundImageCache.delete(previousImage);
+        document.querySelector(`#parallax-${selectedBackgroundLayer + 1}-image`).value = layer.image;
+        document.querySelector(`#parallax-${selectedBackgroundLayer + 1}-factor`).value = layer.factor;
+        renderBackgroundPreview();
+      });
+    });
+    document.querySelector("#background-preview").addEventListener("pointerdown", event => {
+      if (event.button !== 0) return;
+      const canvas = event.currentTarget;
+      const layer = parallaxLayers[selectedBackgroundLayer];
+      const start = { clientX: event.clientX, clientY: event.clientY, x: Number(layer.x) || 0, y: Number(layer.y) || 0 };
+      canvas.setPointerCapture(event.pointerId);
+
+      function move(pointerEvent) {
+        const rect = canvas.getBoundingClientRect();
+        const factor = Math.max(0, Number(layer.factor) || 0);
+        layer.x = Math.round(start.x + (pointerEvent.clientX - start.clientX) * worldWidth / rect.width * factor);
+        layer.y = Math.round(start.y + (pointerEvent.clientY - start.clientY) * worldHeight / rect.height * factor);
+        updateBackgroundFields();
+        renderBackgroundPreview();
+      }
+
+      function stop() {
+        canvas.removeEventListener("pointermove", move);
+        canvas.removeEventListener("pointerup", stop);
+        canvas.removeEventListener("pointercancel", stop);
+      }
+
+      canvas.addEventListener("pointermove", move);
+      canvas.addEventListener("pointerup", stop);
+      canvas.addEventListener("pointercancel", stop);
+    });
     document.querySelectorAll(".character-select").forEach(button => {
       button.addEventListener("click", () => {
         document.querySelectorAll(".character-select").forEach(item => item.classList.remove("active"));
@@ -1081,6 +1634,7 @@
         document.querySelector(`#${button.dataset.subtab}`).classList.add("active");
       });
     });
+    document.querySelector("#new-screen-button").addEventListener("click", newScreen);
     document.querySelector("#generate-button").addEventListener("click", generateJson);
     document.querySelector("#apply-json-button").addEventListener("click", applyJson);
     document.querySelector("#save-json-button").addEventListener("click", saveJson);

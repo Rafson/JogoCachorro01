@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pygame
 
@@ -27,6 +28,9 @@ NON_CONSUMABLE_ITEM_INTERVAL_MS = 2000
 HIT_KNOCKBACK_SPEED = 8
 HIT_SHAKE_DURATION = 0.22
 JUMP_SPEED = -14
+WALL_BOUNCE_DURATION = 0.22
+WALL_BOUNCE_SPEED_MULTIPLIER = 1.3
+WALL_BOUNCE_TYPES = ("character_1",)
 ASSET_DIR = Path(__file__).resolve().parent
 CHARACTER_IMAGE = ASSET_DIR / "dog_character.png"
 SPRITE_DIRS = {
@@ -34,7 +38,23 @@ SPRITE_DIRS = {
     "character_2": ASSET_DIR / "character2_sprites",
     "character_3": ASSET_DIR / "character3_sprites",
 }
-LEVEL_FILE = ASSET_DIR / "level_01.json"
+LEVEL_FILE = ASSET_DIR / "level_01_teste.json"
+TITLE_SCREEN_DIR = ASSET_DIR / "titlescreen_sprites"
+if not TITLE_SCREEN_DIR.is_dir():
+    TITLE_SCREEN_DIR = ASSET_DIR / "titlecreen_sprites"
+TITLE_SCREEN_DEFAULTS = {
+    "background": "titlecreen_sprites/title_background.png",
+    "logo": "titlecreen_sprites/title_logo.png",
+    "new_game": "titlecreen_sprites/01A_item_menu_novojogo.png",
+    "new_game_highlight": "titlecreen_sprites/01B_item_menu_novojogo_highlight.png",
+    "options": "titlecreen_sprites/02A_item_menu_opcoes.png",
+    "options_highlight": "titlecreen_sprites/02B_item_menu_opcoes_highlight.png",
+    "credits": "titlecreen_sprites/03A_item_menu_creditos.png",
+    "credits_highlight": "titlecreen_sprites/03B_item_menu_creditos_highlight.png",
+    "exit": "titlecreen_sprites/04A_item_menu_sair.png",
+    "exit_highlight": "titlecreen_sprites/04B_item_menu_sair_highlight.png",
+    "credits_text": "Feito por Rafson Rafael Silva Agosto/2026",
+}
 LEVEL_WIDTH = 1600
 LEVEL_HEIGHT = 620
 SHOW_COLLISION_BOXES = False
@@ -45,6 +65,7 @@ LEVEL_CLOUDS = []
 LEVEL_BUSHES = []
 LEVEL_CHARACTER_COLLISIONS = {}
 LEVEL_BARK_COLLISIONS = {}
+LEVEL_BACK_COLLISIONS = {}
 LEVEL_CHARACTER_HEALTH = {}
 LEVEL_PARALLAX = []
 PLAYER_IMAGE = None
@@ -66,6 +87,8 @@ CHARACTER_TYPE_ALIASES = {
     "character_enemy": "character_2",
     "character_npc": "character_3",
 }
+BACK_CARRIER_TYPE = "character_2"
+BACK_RIDER_TYPES = ("character_1", "character_3")
 DEATH_LINE = HEIGHT - 20
 STATE_LABELS = {
     "idle": "Parado",
@@ -105,12 +128,18 @@ def make_pose(base, *, scale=(1.0, 1.0), angle=0, offset=(0, 0), tint=None):
     return place_on_canvas(image, offset=offset)
 
 
-def load_texture(image_path, size, texture_mode="stretch", rotation=0, scale_x=100, scale_y=100):
-    if not image_path:
-        return None
+def resolve_level_asset(image_path):
     path = ASSET_DIR / image_path
     if not path.is_file():
         path = ASSET_DIR / "image" / Path(image_path).name
+    return path
+
+
+def load_texture(image_path, size, texture_mode="stretch", rotation=0, scale_x=100, scale_y=100):
+    if not image_path:
+        return None
+    size = (max(1, round(float(size[0]))), max(1, round(float(size[1]))))
+    path = resolve_level_asset(image_path)
     if not path.is_file():
         return None
     image = pygame.image.load(path).convert_alpha()
@@ -142,15 +171,20 @@ def load_texture(image_path, size, texture_mode="stretch", rotation=0, scale_x=1
 
 def load_parallax_layers():
     return [
-        (pygame.image.load(ASSET_DIR / layer["image"]).convert_alpha(), float(layer["factor"]))
+        (
+            pygame.image.load(resolve_level_asset(layer["image"])).convert_alpha(),
+            float(layer["factor"]),
+            int(layer.get("x", 0)),
+            int(layer.get("y", 0)),
+        )
         for layer in LEVEL_PARALLAX
     ]
 
 
 def draw_parallax(screen, layers, camera_x, camera_y):
-    for image, factor in layers:
-        y = HEIGHT - image.get_height() - round(camera_y * factor)
-        offset_x = -round(camera_x * factor) % image.get_width() - image.get_width()
+    for image, factor, base_x, base_y in layers:
+        y = HEIGHT - image.get_height() + base_y - round(camera_y * factor)
+        offset_x = (base_x - round(camera_x * factor)) % image.get_width() - image.get_width()
         for x in range(offset_x, WIDTH + image.get_width(), image.get_width()):
             screen.blit(image, (x, y))
 
@@ -285,6 +319,8 @@ class Player(pygame.sprite.Sprite):
         self.hit_timer = 0
         self.dash_timer = 0
         self.dash_direction = 0
+        self.wall_bounce_timer = 0
+        self.wall_bounce_direction = 0
         self.last_tap_time = {"left": -DOUBLE_TAP_WINDOW * 2, "right": -DOUBLE_TAP_WINDOW * 2}
         self.crouching = False
         self.looking_up = False
@@ -337,7 +373,10 @@ class Player(pygame.sprite.Sprite):
                         self.dash_direction = direction
                     self.last_tap_time[direction_name] = now
 
-        if can_move and self.dash_enabled and self.dash_timer > 0:
+        if self.wall_bounce_timer > 0:
+            self.velocity.x = self.wall_bounce_direction * self.move_speed * self.speed_multiplier * WALL_BOUNCE_SPEED_MULTIPLIER
+            self.facing_right = self.wall_bounce_direction > 0
+        elif can_move and self.dash_enabled and self.dash_timer > 0:
             self.velocity.x = self.dash_direction * self.move_speed * self.speed_multiplier * 2.4
             self.facing_right = self.dash_direction > 0
         elif can_move and left_key_is_down:
@@ -380,17 +419,28 @@ class Player(pygame.sprite.Sprite):
         landed = False
         falling_speed = self.velocity.y
 
+        can_wall_bounce = not self.on_ground and self.character_type in WALL_BOUNCE_TYPES
+
         self.rect.x += self.velocity.x
         for platform in platforms:
+            if getattr(platform, "one_way", False):
+                continue
             if self.rect.colliderect(platform.rect):
                 if self.velocity.x > 0:
                     self.rect.right = platform.rect.left
+                    if can_wall_bounce:
+                        self.wall_bounce_timer = WALL_BOUNCE_DURATION
+                        self.wall_bounce_direction = -1
                 elif self.velocity.x < 0:
                     self.rect.left = platform.rect.right
+                    if can_wall_bounce:
+                        self.wall_bounce_timer = WALL_BOUNCE_DURATION
+                        self.wall_bounce_direction = 1
 
         self.rect.y += self.velocity.y
         self.on_ground = False
         for platform in platforms:
+            one_way = getattr(platform, "one_way", False)
             if self.rect.colliderect(platform.rect):
                 if self.velocity.y > 0:
                     self.rect.bottom = platform.rect.top
@@ -398,7 +448,7 @@ class Player(pygame.sprite.Sprite):
                     self.on_ground = True
                     if falling_speed > 7:
                         landed = True
-                elif self.velocity.y < 0:
+                elif self.velocity.y < 0 and not one_way:
                     self.rect.top = platform.rect.bottom
                     self.velocity.y = GRAVITY
                     break
@@ -452,6 +502,9 @@ class Player(pygame.sprite.Sprite):
 
         if self.dash_timer > 0:
             self.dash_timer -= dt
+
+        if self.wall_bounce_timer > 0:
+            self.wall_bounce_timer -= dt
 
         if self.hit_timer > 0:
             self.hit_timer -= dt
@@ -509,6 +562,8 @@ class Player(pygame.sprite.Sprite):
         self.bark_requested = False
         self.dash_timer = 0
         self.dash_direction = 0
+        self.wall_bounce_timer = 0
+        self.wall_bounce_direction = 0
         self.crouching = False
         self.looking_up = False
         self.jump_key_was_down = False
@@ -603,9 +658,14 @@ class Item(pygame.sprite.Sprite):
         self.remove_health_enabled = remove_health_enabled
         self.remove_health = int(remove_health)
         self.consumable = consumable
-        self.was_touching = False
-        self.last_effect_time = -NON_CONSUMABLE_ITEM_INTERVAL_MS
+        self.touch_state = {}
+        self.is_spike = bool(image_path) and Path(str(image_path).replace("\\", "/")).name.lower() == "espinho.png"
         self.rect = self.image.get_rect(topleft=(x, y))
+
+    def get_touch_state(self, character):
+        return self.touch_state.setdefault(
+            id(character), {"was_touching": False, "last_effect_time": -NON_CONSUMABLE_ITEM_INTERVAL_MS}
+        )
 
 
 class LevelEnd(pygame.sprite.Sprite):
@@ -670,7 +730,7 @@ class Bush(pygame.sprite.Sprite):
 
 
 def build_level():
-    global LEVEL_WIDTH, LEVEL_HEIGHT, SHOW_COLLISION_BOXES, PLAYER_SPAWN, LEVEL_END, LEVEL_CHARACTERS, LEVEL_CLOUDS, LEVEL_BUSHES, LEVEL_CHARACTER_COLLISIONS, LEVEL_BARK_COLLISIONS, LEVEL_CHARACTER_HEALTH, LEVEL_PARALLAX, PLAYER_IMAGE, LEVEL_END_IMAGE, PLAYER_TEXTURE_MODE, LEVEL_END_TEXTURE_MODE, PLAYER_ROTATION, LEVEL_END_ROTATION, PLAYER_TEXTURE_SCALE, LEVEL_END_TEXTURE_SCALE
+    global LEVEL_WIDTH, LEVEL_HEIGHT, SHOW_COLLISION_BOXES, PLAYER_SPAWN, LEVEL_END, LEVEL_CHARACTERS, LEVEL_CLOUDS, LEVEL_BUSHES, LEVEL_CHARACTER_COLLISIONS, LEVEL_BARK_COLLISIONS, LEVEL_BACK_COLLISIONS, LEVEL_CHARACTER_HEALTH, LEVEL_PARALLAX, PLAYER_IMAGE, LEVEL_END_IMAGE, PLAYER_TEXTURE_MODE, LEVEL_END_TEXTURE_MODE, PLAYER_ROTATION, LEVEL_END_ROTATION, PLAYER_TEXTURE_SCALE, LEVEL_END_TEXTURE_SCALE
     platforms = pygame.sprite.Group()
     items = pygame.sprite.Group()
 
@@ -684,6 +744,7 @@ def build_level():
     LEVEL_PARALLAX = level_data.get("parallax", [])
     LEVEL_CHARACTER_COLLISIONS = level_data.get("character_collisions", {})
     LEVEL_BARK_COLLISIONS = level_data.get("bark_collisions", {})
+    LEVEL_BACK_COLLISIONS = level_data.get("back_collisions", {})
     LEVEL_CHARACTER_HEALTH = level_data.get("character_health", {})
     for character_type, collision in LEVEL_CHARACTER_COLLISIONS.items():
         if character_type in CHARACTER_CONFIG:
@@ -802,6 +863,22 @@ def get_bark_area(player):
     )
 
 
+def get_back_area(carrier):
+    if carrier is None:
+        return None
+    collision = LEVEL_BACK_COLLISIONS.get(carrier.character_type)
+    width = carrier.rect.width
+    height = 14
+    offset_x = 0
+    offset_y = -14
+    if collision:
+        width = int(collision.get("width", width))
+        height = int(collision.get("height", height))
+        offset_x = int(collision.get("offset_x", offset_x))
+        offset_y = int(collision.get("offset_y", offset_y))
+    return pygame.Rect(carrier.rect.x + offset_x, carrier.rect.y + offset_y, width, height)
+
+
 def create_clouds():
     return [
         Cloud(
@@ -870,12 +947,14 @@ def transfer_control(players, active_index, now, last_transfer_time):
     return active_index, last_transfer_time
 
 
-def draw_collision_boxes(screen, players, camera_x, camera_y, bark_area):
+def draw_collision_boxes(screen, players, camera_x, camera_y, bark_area, back_area=None):
     colors = {"character_1": (40, 130, 255), "character_2": (235, 70, 65), "character_3": (60, 175, 80)}
     for character in players:
         pygame.draw.rect(screen, colors[character.character_type], character.rect.move(-camera_x, -camera_y), 2)
     if bark_area:
         pygame.draw.rect(screen, (255, 230, 70), bark_area.move(-camera_x, -camera_y), 2)
+    if back_area:
+        pygame.draw.rect(screen, (255, 140, 220), back_area.move(-camera_x, -camera_y), 2)
 
 
 def draw_debug_panel(screen, font, score, state):
@@ -891,13 +970,111 @@ def draw_debug_panel(screen, font, score, state):
         screen.blit(font.render(line, True, (235, 241, 245)), (16, 40 + index * 25))
 
 
+def resolve_title_screen_asset(configured_path):
+    path = ASSET_DIR / configured_path
+    if path.is_file():
+        return path
+    return TITLE_SCREEN_DIR / Path(configured_path).name
+
+
+def load_title_screen_assets(window_size):
+    title_screen = dict(TITLE_SCREEN_DEFAULTS)
+    try:
+        with LEVEL_FILE.open(encoding="utf-8") as level_file:
+            title_screen.update(json.load(level_file).get("title_screen", {}))
+    except (OSError, json.JSONDecodeError):
+        pass
+
+    background = pygame.image.load(resolve_title_screen_asset(title_screen["background"])).convert()
+    background = pygame.transform.smoothscale(background, window_size)
+
+    logo = pygame.image.load(resolve_title_screen_asset(title_screen["logo"])).convert_alpha()
+    logo_width = min(560, window_size[0] - 80)
+    logo_height = round(logo.get_height() * logo_width / logo.get_width())
+    logo = pygame.transform.smoothscale(logo, (logo_width, logo_height))
+
+    menu_images = []
+    for name in ("new_game", "options", "credits", "exit"):
+        normal = pygame.image.load(resolve_title_screen_asset(title_screen[name])).convert_alpha()
+        highlighted = pygame.image.load(resolve_title_screen_asset(title_screen[f"{name}_highlight"])).convert_alpha()
+        menu_images.append((normal, highlighted))
+    return background, logo, menu_images, title_screen["credits_text"]
+
+
+def draw_title_overlay(window, title, message, title_font, message_font):
+    overlay = pygame.Surface(window.get_size(), pygame.SRCALPHA)
+    overlay.fill((0, 0, 0, 204))
+    window.blit(overlay, (0, 0))
+
+    title_image = title_font.render(title, True, (255, 201, 67))
+    message_image = message_font.render(message, True, (255, 255, 255))
+    window.blit(title_image, title_image.get_rect(center=(window.get_width() // 2, window.get_height() // 2 - 35)))
+    window.blit(message_image, message_image.get_rect(center=(window.get_width() // 2, window.get_height() // 2 + 35)))
+
+
+def run_title_screen(window, clock):
+    background, logo, menu_images, credits_text = load_title_screen_assets(window.get_size())
+    title_font = pygame.font.SysFont("arial", 42, bold=True)
+    message_font = pygame.font.SysFont("arial", 28)
+    selected_option = 0
+    overlay = None
+
+    logo_rect = logo.get_rect(midtop=(window.get_width() // 2, 4))
+    menu_top = min(window.get_height() - len(menu_images) * 104 - 16, logo_rect.bottom + 8)
+    menu_rects = [
+        normal.get_rect(midtop=(window.get_width() // 2, menu_top + index * normal.get_height()))
+        for index, (normal, _) in enumerate(menu_images)
+    ]
+
+    while True:
+        clock.tick(FPS)
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                return False
+            if event.type != pygame.KEYDOWN:
+                continue
+            if overlay:
+                if event.key == pygame.K_ESCAPE:
+                    overlay = None
+                continue
+            if event.key in (pygame.K_UP, pygame.K_w):
+                selected_option = (selected_option - 1) % len(menu_images)
+            elif event.key in (pygame.K_DOWN, pygame.K_s):
+                selected_option = (selected_option + 1) % len(menu_images)
+            elif event.key in (pygame.K_RETURN, pygame.K_KP_ENTER, pygame.K_SPACE):
+                if selected_option == 0:
+                    return True
+                if selected_option == 1:
+                    overlay = "options"
+                elif selected_option == 2:
+                    overlay = "credits"
+                else:
+                    return False
+
+        window.blit(background, (0, 0))
+        window.blit(logo, logo_rect)
+        for index, ((normal, highlighted), rect) in enumerate(zip(menu_images, menu_rects)):
+            window.blit(highlighted if index == selected_option else normal, rect)
+
+        if overlay == "options":
+            draw_title_overlay(window, "Opções", "Em construção", title_font, message_font)
+        elif overlay == "credits":
+            draw_title_overlay(window, "Créditos", credits_text, title_font, message_font)
+
+        pygame.display.flip()
+
+
 def main():
     pygame.init()
     window = pygame.display.set_mode((WIDTH, HEIGHT + DEBUG_HEIGHT))
     pygame.display.set_caption(f"Protótipo de Plataforma 2D - {VERSION}")
+    clock = pygame.time.Clock()
+    if not run_title_screen(window, clock):
+        pygame.quit()
+        return
+
     screen = pygame.Surface((WIDTH, HEIGHT))
     debug_screen = pygame.Surface((WIDTH, DEBUG_HEIGHT))
-    clock = pygame.time.Clock()
     font = pygame.font.SysFont("arial", 20)
 
     platforms, items = build_level()
@@ -952,8 +1129,29 @@ def main():
                 if isinstance(platform, MovingPlatform) and pusher.rect.inflate(8, 8).colliderect(platform.rect):
                     pusher.speed_multiplier = 0.35
                     break
+        carrier_prev_pos = pusher.rect.topleft if pusher is not None else None
+        back_area = get_back_area(pusher) if pusher is not None and pusher.state != "dead" else None
+        back_platform = SimpleNamespace(rect=back_area, one_way=True) if back_area is not None else None
         for character in players:
-            character.update(platforms, dt)
+            if back_platform is not None and character is not pusher and character.character_type in BACK_RIDER_TYPES:
+                character.update(list(platforms) + [back_platform], dt)
+            else:
+                character.update(platforms, dt)
+        if back_area is not None and carrier_prev_pos is not None:
+            delta_x = pusher.rect.x - carrier_prev_pos[0]
+            delta_y = pusher.rect.y - carrier_prev_pos[1]
+            for character in players:
+                if character is pusher or character.character_type not in BACK_RIDER_TYPES:
+                    continue
+                riding_back = (
+                    character.on_ground
+                    and character.rect.bottom == back_area.top
+                    and character.rect.right > back_area.left
+                    and character.rect.left < back_area.right
+                )
+                if riding_back:
+                    character.rect.x += delta_x
+                    character.rect.y += delta_y
         for platform in platforms:
             if isinstance(platform, MovingPlatform):
                 platform.update(platforms, pusher, dt)
@@ -974,20 +1172,25 @@ def main():
         if bark_area_timer == 0:
             bark_area = None
 
-        if player.state != "dead":
-            now = pygame.time.get_ticks()
+        now = pygame.time.get_ticks()
+        for character in players:
+            if character.state == "dead":
+                continue
             for item in items:
-                touching = player.rect.colliderect(item.rect)
-                can_apply_effect = item.consumable or not item.was_touching or now - item.last_effect_time >= NON_CONSUMABLE_ITEM_INTERVAL_MS
+                if item.is_spike and character.character_type == "character_2":
+                    continue
+                touch_state = item.get_touch_state(character)
+                touching = character.rect.colliderect(item.rect)
+                can_apply_effect = item.consumable or not touch_state["was_touching"] or now - touch_state["last_effect_time"] >= NON_CONSUMABLE_ITEM_INTERVAL_MS
                 if touching and can_apply_effect:
-                    score = collect_item(player, item, score)
+                    score = collect_item(character, item, score)
                     if item.consumable:
                         item.kill()
                     else:
-                        item.last_effect_time = now
-                item.was_touching = touching
-            if pygame.sprite.collide_rect(player, level_end):
-                end_reached = True
+                        touch_state["last_effect_time"] = now
+                touch_state["was_touching"] = touching
+        if player.state != "dead" and pygame.sprite.collide_rect(player, level_end):
+            end_reached = True
 
         target_camera_x = player.rect.centerx - WIDTH * 0.45
         target_camera_y = player.rect.bottom - HEIGHT * 0.88
@@ -1019,7 +1222,7 @@ def main():
             if bush.layer == "front":
                 screen.blit(bush.image, (bush.rect.x - camera_x, bush.rect.y - camera_y))
         if SHOW_COLLISION_BOXES:
-            draw_collision_boxes(screen, players, camera_x, camera_y, bark_area)
+            draw_collision_boxes(screen, players, camera_x, camera_y, bark_area, back_area)
         draw_health_bars(screen, font, players)
 
         draw_debug_panel(debug_screen, font, score, player.animations.state)
