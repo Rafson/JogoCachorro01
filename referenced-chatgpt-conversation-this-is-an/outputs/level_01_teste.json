@@ -9,7 +9,7 @@
   "character_collisions": {
     "character_1": {
       "width": 110,
-      "height": 80
+      "height": 72
     },
     "character_2": {
       "width": 130,
@@ -23,7 +23,7 @@
   "bark_collisions": {
     "character_1": {
       "width": 110,
-      "height": 80,
+      "height": 72,
       "offset_x": 35,
       "offset_y": -1
     },
