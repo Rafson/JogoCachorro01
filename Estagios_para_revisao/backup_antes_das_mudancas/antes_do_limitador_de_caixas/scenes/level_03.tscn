@@ -1,0 +1,785 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/pecas/gatilho_dialogo.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/pecas/placa.tscn" id="3"]
+[ext_resource type="Texture2D" path="res://assets/fase2/tijolo.png" id="4"]
+[ext_resource type="Texture2D" path="res://assets/fase2/grama.png" id="5"]
+[ext_resource type="Texture2D" path="res://assets/fase2/cipo.png" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/pecas/moeda.tscn" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/pecas/portao_fresta.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/pecas/plataforma_media.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://scenes/pecas/botao.tscn" id="10"]
+[ext_resource type="PackedScene" path="res://scenes/pecas/fogo.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/pecas/osso.tscn" id="12"]
+[ext_resource type="Script" path="res://scripts/level_puzzle.gd" id="13"]
+[ext_resource type="Script" path="res://scripts/dialogos_fase_3.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/hud.gd" id="15"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/01_ceu.png" id="16"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/02_montanha.png" id="17"]
+[ext_resource type="Texture2D" path="res://assets/fase2/base_foguetes.png" id="18"]
+[ext_resource type="Texture2D" path="res://assets/fase2/foguete_medio.png" id="19"]
+[ext_resource type="Texture2D" path="res://assets/fase2/foguete_grande.png" id="20"]
+[ext_resource type="Texture2D" path="res://assets/backgrounds/03_floresta_04.png" id="21"]
+[ext_resource type="Texture2D" path="res://assets/fase1/bush_2.png" id="22"]
+[ext_resource type="Texture2D" path="res://assets/fase1/mushroom.png" id="23"]
+[ext_resource type="Texture2D" path="res://assets/fase1/bush_1.png" id="24"]
+[ext_resource type="Texture2D" path="res://assets/fase1/fence.png" id="25"]
+[ext_resource type="Texture2D" path="res://assets/fase1/bush_3.png" id="26"]
+[ext_resource type="Texture2D" path="res://assets/fase1/bush_4.png" id="27"]
+[ext_resource type="Texture2D" path="res://assets/fase1/cloud_2.png" id="28"]
+[ext_resource type="Script" path="res://scripts/cloud.gd" id="29"]
+[ext_resource type="Texture2D" path="res://assets/fase1/cloud_1.png" id="30"]
+[ext_resource type="SpriteFrames" path="res://assets/fase1/itens.tres" id="31"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="32"]
+[ext_resource type="PackedScene" path="res://scenes/character_2.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://scenes/character_3.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://scenes/pecas/lancas.tscn" id="n_lancas"]
+[ext_resource type="Texture2D" path="res://assets/fase9/chao_terra.png" id="n_chao_terra"]
+[ext_resource type="Texture2D" path="res://assets/fase9/borda_grama.png" id="n_borda_grama"]
+[ext_resource type="Script" path="res://scripts/aventura/terreno.gd" id="n_terreno"]
+[ext_resource type="Script" path="res://scripts/aventura/terreno_com_passagem.gd" id="n_terreno_com_passagem"]
+[ext_resource type="Script" path="res://scripts/aventura/fabrica_de_caixas.gd" id="n_fabrica_de_caixas"]
+
+[sub_resource type="RectangleShape2D" id="R1"]
+size = Vector2(240, 480)
+
+[sub_resource type="RectangleShape2D" id="R2"]
+size = Vector2(8, 470)
+
+[sub_resource type="RectangleShape2D" id="R3"]
+size = Vector2(250, 1420)
+
+[sub_resource type="RectangleShape2D" id="R4"]
+size = Vector2(247, 70)
+
+[sub_resource type="RectangleShape2D" id="R5"]
+size = Vector2(40, 50)
+
+[sub_resource type="RectangleShape2D" id="R6"]
+size = Vector2(960, 1420)
+
+[sub_resource type="RectangleShape2D" id="R7"]
+size = Vector2(40, 2400)
+
+[sub_resource type="RectangleShape2D" id="R8"]
+size = Vector2(40, 2400)
+
+[sub_resource type="RectangleShape2D" id="Cipo_direito"]
+size = Vector2(8, 470)
+
+[node name="Level03" type="Node2D"]
+script = ExtResource("13")
+phase = 3
+first_dog = 0
+track = "musica_fase"
+falas = ExtResource("14")
+level_width = 5300.0
+level_height = 1760.0
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("15")
+
+[node name="ParallaxBackground" type="ParallaxBackground" parent="."]
+
+[node name="Sky" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.06, 0)
+motion_mirroring = Vector2(4342, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/Sky"]
+position = Vector2(0, 0)
+texture = ExtResource("16")
+centered = false
+
+[node name="Sprite2DEspelhado" type="Sprite2D" parent="ParallaxBackground/Sky"]
+position = Vector2(2171, 0)
+texture = ExtResource("16")
+centered = false
+flip_h = true
+
+[node name="Mountain" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.2, 0.06)
+motion_mirroring = Vector2(4342, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/Mountain"]
+modulate = Color(0.93, 0.97, 1, 1)
+position = Vector2(0, 52.2)
+texture = ExtResource("17")
+centered = false
+
+[node name="Sprite2DEspelhado" type="Sprite2D" parent="ParallaxBackground/Mountain"]
+modulate = Color(0.93, 0.97, 1, 1)
+position = Vector2(2171, 52.2)
+texture = ExtResource("17")
+centered = false
+flip_h = true
+
+[node name="Base" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.24, 0.06)
+
+[node name="Predios" type="Sprite2D" parent="ParallaxBackground/Base"]
+position = Vector2(560, 75)
+texture = ExtResource("18")
+centered = false
+
+[node name="FogueteMedio" type="Sprite2D" parent="ParallaxBackground/Base"]
+position = Vector2(1019, 373)
+texture = ExtResource("19")
+centered = false
+offset = Vector2(-15, -104)
+
+[node name="FogueteGrande" type="Sprite2D" parent="ParallaxBackground/Base"]
+position = Vector2(895, 362)
+texture = ExtResource("20")
+centered = false
+offset = Vector2(-26, -186)
+
+[node name="Forest" type="ParallaxLayer" parent="ParallaxBackground"]
+motion_scale = Vector2(0.5, 0.22)
+motion_mirroring = Vector2(2858.72, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground/Forest"]
+modulate = Color(0.72, 0.84, 0.86, 1)
+position = Vector2(0.0, -486.8)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("21")
+centered = false
+
+[node name="Sprite2DEspelhado" type="Sprite2D" parent="ParallaxBackground/Forest"]
+modulate = Color(0.72, 0.84, 0.86, 1)
+position = Vector2(1429.36, -486.8)
+scale = Vector2(0.62, 0.62)
+texture = ExtResource("21")
+centered = false
+flip_h = true
+
+[node name="Nuvens" type="Node2D" parent="."]
+
+[node name="Nuvem_14" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(100, 466)
+texture = ExtResource("28")
+centered = false
+script = ExtResource("29")
+speed = 12.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_15" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(543, 314)
+texture = ExtResource("28")
+centered = false
+script = ExtResource("29")
+speed = 18.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_16" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(1170, 340)
+texture = ExtResource("28")
+centered = false
+script = ExtResource("29")
+speed = 9.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_17" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(1760, 404)
+texture = ExtResource("30")
+centered = false
+script = ExtResource("29")
+speed = 12.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_18" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(2358, 675)
+texture = ExtResource("30")
+centered = false
+script = ExtResource("29")
+speed = 8.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_19" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(3047, 879)
+texture = ExtResource("30")
+centered = false
+script = ExtResource("29")
+speed = 14.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_20" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(3727, 588)
+texture = ExtResource("28")
+centered = false
+script = ExtResource("29")
+speed = 16.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_21" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(4227, 286)
+texture = ExtResource("28")
+centered = false
+script = ExtResource("29")
+speed = 8.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_22" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(4646, 360)
+texture = ExtResource("30")
+centered = false
+script = ExtResource("29")
+speed = 11.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Nuvem_23" type="Sprite2D" parent="Nuvens"]
+modulate = Color(1, 1, 1, 0.85)
+z_index = -8
+position = Vector2(5234, 548)
+texture = ExtResource("28")
+centered = false
+script = ExtResource("29")
+speed = 10.0
+level_width = 5300.0
+cloud_width = 240.0
+
+[node name="Fundos" type="Node2D" parent="."]
+
+[node name="Fundo_18" type="Sprite2D" parent="Fundos"]
+modulate = Color(0.42, 0.42, 0.52, 1)
+z_index = -4
+texture_repeat = 2
+position = Vector2(2250, 1180)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(10, 220, 250, 180)
+
+[node name="Fundo_23" type="Sprite2D" parent="Fundos"]
+modulate = Color(0.42, 0.42, 0.52, 1)
+z_index = -4
+texture_repeat = 2
+position = Vector2(2730, 1055)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(42, 95, 207, 50)
+
+[node name="Fundo_28" type="Sprite2D" parent="Fundos"]
+modulate = Color(0.42, 0.42, 0.52, 1)
+z_index = -4
+texture_repeat = 2
+position = Vector2(3350, 1180)
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(214, 220, 960, 180)
+
+[node name="Enfeites" type="Node2D" parent="."]
+
+[node name="Bush_2_1" type="Sprite2D" parent="Enfeites"]
+z_index = -2
+position = Vector2(30, 1291)
+texture = ExtResource("22")
+centered = false
+
+[node name="Mushroom_2" type="Sprite2D" parent="Enfeites"]
+z_index = -1
+position = Vector2(350, 1327)
+texture = ExtResource("23")
+centered = false
+
+[node name="Mushroom_3" type="Sprite2D" parent="Enfeites"]
+z_index = -1
+position = Vector2(454, 1327)
+texture = ExtResource("23")
+centered = false
+
+[node name="Bush_1_4" type="Sprite2D" parent="Enfeites"]
+z_index = -2
+position = Vector2(658, 1259)
+texture = ExtResource("24")
+centered = false
+
+[node name="Fence_6" type="Sprite2D" parent="Enfeites"]
+z_index = -3
+position = Vector2(1552, 1291)
+texture = ExtResource("25")
+centered = false
+
+[node name="Bush_2_7" type="Sprite2D" parent="Enfeites"]
+z_index = -2
+position = Vector2(1958, 1291)
+texture = ExtResource("22")
+centered = false
+
+[node name="Bush_3_11" type="Sprite2D" parent="Enfeites"]
+z_index = -1
+position = Vector2(4354, 1307)
+texture = ExtResource("26")
+centered = false
+
+[node name="Mushroom_12" type="Sprite2D" parent="Enfeites"]
+z_index = -1
+position = Vector2(4900, 1327)
+texture = ExtResource("23")
+centered = false
+
+[node name="Bush_4_13" type="Sprite2D" parent="Enfeites"]
+z_index = -3
+position = Vector2(4964, 1193)
+texture = ExtResource("27")
+centered = false
+
+[node name="Terreno" type="Node2D" parent="."]
+
+[node name="ChaoComPoco" type="StaticBody2D" parent="Terreno"]
+script = ExtResource("n_terreno")
+pontos = PackedVector2Array(-240, 1360, 2440, 1360, 2640, 1530, 5540, 1530)
+fundo = 2300.0
+textura = ExtResource("n_chao_terra")
+borda = ExtResource("n_borda_grama")
+
+[node name="ChaoComTunel" type="Node2D" parent="Terreno"]
+script = ExtResource("n_terreno_com_passagem")
+topo = PackedVector2Array(3069, 1360, 5540, 1360)
+teto = PackedVector2Array(3069, 1473, 4312, 1473, 4313, 1900, 5540, 1900)
+base = 1530.0
+textura = ExtResource("n_chao_terra")
+borda = ExtResource("n_borda_grama")
+cor_passagem = Color(0.3, 0.24, 0.3, 1)
+
+[node name="Paredes" type="Node2D" parent="."]
+
+[node name="Parede_4" type="StaticBody2D" parent="Paredes"]
+position = Vector2(1000, 880)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Paredes/Parede_4"]
+position = Vector2(120, 240)
+shape = SubResource("R1")
+
+[node name="Sprite2D" type="Sprite2D" parent="Paredes/Parede_4"]
+texture_repeat = 2
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(104, 160, 240, 480)
+
+[node name="Contorno" type="Line2D" parent="Paredes/Parede_4"]
+points = PackedVector2Array(1, 1, 239, 1, 239, 479, 1, 479)
+closed = true
+width = 3.0
+default_color = Color(0.13, 0.12, 0.17, 1)
+
+[node name="Grama" type="Sprite2D" parent="Paredes/Parede_4"]
+texture_repeat = 2
+position = Vector2(0, -6)
+texture = ExtResource("5")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 240, 18)
+
+[node name="Cipo_5" type="StaticBody2D" parent="Paredes" groups=["escalavel"]]
+position = Vector2(992, 890)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Paredes/Cipo_5"]
+position = Vector2(4, 235)
+shape = SubResource("R2")
+
+[node name="Sprite2D" type="Sprite2D" parent="Paredes/Cipo_5"]
+z_index = 1
+texture_repeat = 2
+position = Vector2(-12, 0)
+texture = ExtResource("6")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 28, 470)
+
+[node name="Parede_17" type="StaticBody2D" parent="Paredes"]
+position = Vector2(2250, -240)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Paredes/Parede_17"]
+position = Vector2(125, 710)
+shape = SubResource("R3")
+
+[node name="Sprite2D" type="Sprite2D" parent="Paredes/Parede_17"]
+texture_repeat = 2
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(10, 0, 250, 1420)
+
+[node name="Contorno" type="Line2D" parent="Paredes/Parede_17"]
+points = PackedVector2Array(1, 1, 249, 1, 249, 1419, 1, 1419)
+closed = true
+width = 3.0
+default_color = Color(0.13, 0.12, 0.17, 1)
+
+[node name="Grama" type="Sprite2D" parent="Paredes/Parede_17"]
+texture_repeat = 2
+position = Vector2(0, -6)
+texture = ExtResource("5")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 250, 18)
+
+[node name="Parede_21" type="StaticBody2D" parent="Paredes"]
+position = Vector2(2730, 985)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Paredes/Parede_21"]
+position = Vector2(123.5, 35)
+shape = SubResource("R4")
+
+[node name="Sprite2D" type="Sprite2D" parent="Paredes/Parede_21"]
+texture_repeat = 2
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(42, 25, 247, 70)
+
+[node name="Contorno" type="Line2D" parent="Paredes/Parede_21"]
+points = PackedVector2Array(1, 1, 246, 1, 246, 69, 1, 69)
+closed = true
+width = 3.0
+default_color = Color(0.13, 0.12, 0.17, 1)
+
+[node name="Grama" type="Sprite2D" parent="Paredes/Parede_21"]
+texture_repeat = 2
+position = Vector2(0, -6)
+texture = ExtResource("5")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 247, 18)
+
+[node name="Parede_22" type="StaticBody2D" parent="Paredes"]
+position = Vector2(2937, 1055)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Paredes/Parede_22"]
+position = Vector2(20, 25)
+shape = SubResource("R5")
+
+[node name="Sprite2D" type="Sprite2D" parent="Paredes/Parede_22"]
+texture_repeat = 2
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(249, 95, 40, 50)
+
+[node name="Contorno" type="Line2D" parent="Paredes/Parede_22"]
+points = PackedVector2Array(1, 1, 39, 1, 39, 49, 1, 49)
+closed = true
+width = 3.0
+default_color = Color(0.13, 0.12, 0.17, 1)
+
+[node name="Parede_27" type="StaticBody2D" parent="Paredes"]
+position = Vector2(3350, -240)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Paredes/Parede_27"]
+position = Vector2(480, 710)
+shape = SubResource("R6")
+
+[node name="Sprite2D" type="Sprite2D" parent="Paredes/Parede_27"]
+texture_repeat = 2
+texture = ExtResource("4")
+centered = false
+region_enabled = true
+region_rect = Rect2(214, 0, 960, 1420)
+
+[node name="Contorno" type="Line2D" parent="Paredes/Parede_27"]
+points = PackedVector2Array(1, 1, 959, 1, 959, 1419, 1, 1419)
+closed = true
+width = 3.0
+default_color = Color(0.13, 0.12, 0.17, 1)
+
+[node name="Grama" type="Sprite2D" parent="Paredes/Parede_27"]
+texture_repeat = 2
+position = Vector2(0, -6)
+texture = ExtResource("5")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 960, 18)
+
+[node name="Cipo_direito" type="StaticBody2D" parent="Paredes" groups=["escalavel"]]
+position = Vector2(1240, 890)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Paredes/Cipo_direito"]
+position = Vector2(4, 235)
+shape = SubResource("Cipo_direito")
+
+[node name="Sprite2D" type="Sprite2D" parent="Paredes/Cipo_direito"]
+z_index = 1
+texture_repeat = 2
+position = Vector2(-8, 0)
+texture = ExtResource("6")
+centered = false
+region_enabled = true
+region_rect = Rect2(0, 0, 28, 470)
+
+[node name="Mecanismos" type="Node2D" parent="."]
+
+[node name="PortaoFresta_19" parent="Mecanismos" instance=ExtResource("8")]
+position = Vector2(2375, 1360)
+canal = "a"
+cor = Color(1, 0.85, 0.29, 1)
+
+[node name="PlataformaMedia_20" parent="Mecanismos" instance=ExtResource("9")]
+position = Vector2(2790, 1105)
+
+[node name="Botao_24" parent="Mecanismos" instance=ExtResource("10")]
+position = Vector2(2885, 1105)
+canal = "a"
+cor = Color(1, 0.85, 0.29, 1)
+
+[node name="BotaoCaixas" parent="Mecanismos" instance=ExtResource("10")]
+position = Vector2(1385, 1360)
+canal = "caixas"
+modo = 1
+cor = Color(0.36, 0.72, 1, 1)
+
+[node name="BotaoFogo" parent="Mecanismos" instance=ExtResource("10")]
+position = Vector2(4268, 1530)
+canal = "fogo"
+cor = Color(1, 0.5, 0.16, 1)
+
+[node name="FabricaDeCaixas" type="Node2D" parent="Mecanismos"]
+position = Vector2(1170, 880)
+script = ExtResource("n_fabrica_de_caixas")
+canal = "caixas"
+
+[node name="CaixaDoPoco" type="Node2D" parent="Mecanismos"]
+position = Vector2(3252, 1360)
+script = ExtResource("n_fabrica_de_caixas")
+iniciais = 1
+limite = 1
+
+[node name="Perigos" type="Node2D" parent="."]
+
+[node name="LancasDoFogo_29" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(3446, 1360)
+
+[node name="LancasDoFogo_30" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(3542, 1360)
+
+[node name="LancasDoFogo_31" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(3638, 1360)
+
+[node name="LancasDoFogo_32" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(3734, 1360)
+
+[node name="LancasDoFogo_33" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(3830, 1360)
+
+[node name="LancasDoFogo_34" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(3926, 1360)
+
+[node name="LancasDoFogo_35" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(4022, 1360)
+
+[node name="LancasDoFogo_36" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(4118, 1360)
+
+[node name="LancasDoFogo_37" parent="Perigos" instance=ExtResource("n_lancas")]
+position = Vector2(4214, 1360)
+
+[node name="Fogo_29" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(3446, 1360)
+canal = "fogo"
+
+[node name="Fogo_30" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(3542, 1360)
+canal = "fogo"
+
+[node name="Fogo_31" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(3638, 1360)
+canal = "fogo"
+
+[node name="Fogo_32" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(3734, 1360)
+canal = "fogo"
+
+[node name="Fogo_33" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(3830, 1360)
+canal = "fogo"
+
+[node name="Fogo_34" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(3926, 1360)
+canal = "fogo"
+
+[node name="Fogo_35" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(4022, 1360)
+canal = "fogo"
+
+[node name="Fogo_36" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(4118, 1360)
+canal = "fogo"
+
+[node name="Fogo_37" parent="Perigos" instance=ExtResource("11")]
+position = Vector2(4214, 1360)
+canal = "fogo"
+
+[node name="Items" type="Node2D" parent="."]
+
+[node name="Moeda_6" parent="Items" instance=ExtResource("7")]
+position = Vector2(940, 1180)
+
+[node name="Moeda_7" parent="Items" instance=ExtResource("7")]
+position = Vector2(925, 1050)
+
+[node name="Moeda_13" parent="Items" instance=ExtResource("7")]
+position = Vector2(1700, 1330)
+
+[node name="Moeda_14" parent="Items" instance=ExtResource("7")]
+position = Vector2(1752, 1330)
+
+[node name="Moeda_15" parent="Items" instance=ExtResource("7")]
+position = Vector2(1804, 1330)
+
+[node name="Moeda_16" parent="Items" instance=ExtResource("7")]
+position = Vector2(1856, 1330)
+
+[node name="Moeda_25" parent="Items" instance=ExtResource("7")]
+position = Vector2(2640, 1070)
+
+[node name="Moeda_38" parent="Items" instance=ExtResource("7")]
+position = Vector2(3500, 1255)
+
+[node name="Moeda_39" parent="Items" instance=ExtResource("7")]
+position = Vector2(3610, 1255)
+
+[node name="Moeda_40" parent="Items" instance=ExtResource("7")]
+position = Vector2(3720, 1255)
+
+[node name="Moeda_41" parent="Items" instance=ExtResource("7")]
+position = Vector2(3830, 1255)
+
+[node name="Moeda_42" parent="Items" instance=ExtResource("7")]
+position = Vector2(3940, 1255)
+
+[node name="Moeda_43" parent="Items" instance=ExtResource("7")]
+position = Vector2(4050, 1255)
+
+[node name="Moeda_44" parent="Items" instance=ExtResource("7")]
+position = Vector2(4160, 1255)
+
+[node name="Osso_45" parent="Items" instance=ExtResource("12")]
+position = Vector2(4450, 1320)
+
+[node name="Moeda_46" parent="Items" instance=ExtResource("7")]
+position = Vector2(4540, 1320)
+
+[node name="Moeda_47" parent="Items" instance=ExtResource("7")]
+position = Vector2(4592, 1320)
+
+[node name="Moeda_48" parent="Items" instance=ExtResource("7")]
+position = Vector2(4644, 1320)
+
+[node name="Moeda_301" parent="Items" instance=ExtResource("7")]
+position = Vector2(2860, 1490)
+
+[node name="Moeda_302" parent="Items" instance=ExtResource("7")]
+position = Vector2(2912, 1490)
+
+[node name="Moeda_303" parent="Items" instance=ExtResource("7")]
+position = Vector2(2964, 1490)
+
+[node name="Moeda_304" parent="Items" instance=ExtResource("7")]
+position = Vector2(3400, 1505)
+
+[node name="Moeda_305" parent="Items" instance=ExtResource("7")]
+position = Vector2(3640, 1505)
+
+[node name="Moeda_306" parent="Items" instance=ExtResource("7")]
+position = Vector2(3880, 1505)
+
+[node name="Moeda_307" parent="Items" instance=ExtResource("7")]
+position = Vector2(4120, 1505)
+
+[node name="Placas" type="Node2D" parent="."]
+
+[node name="Placa_3" parent="Placas" instance=ExtResource("3")]
+position = Vector2(560, 1360)
+message = "Só o Jack Russell escala cipó: encoste, segure para o lado da parede e pule sem parar.\nDo outro lado um botão faz cair caixas: empurre para cá e monte uma escada para os outros"
+
+[node name="Placa_12" parent="Placas" instance=ExtResource("3")]
+position = Vector2(1480, 1360)
+message = "O Shih Tzu passa por baixo da grade\ne entra na toca lá do alto. Aperte 3"
+
+[node name="Placa_26" parent="Placas" instance=ExtResource("3")]
+position = Vector2(3130, 1360)
+message = "Ninguém passa pelo fogo! O Shih Tzu entra no túnel do poço e o desliga lá no fundo.\nDepois, só o Mastim pisa nos espinhos: subam nas costas dele"
+
+[node name="Placa_poco" parent="Placas" instance=ExtResource("3")]
+position = Vector2(2730, 1530)
+message = "Fundo demais para o Mastim?\nO Jack Russell traz a caixa lá de cima"
+
+[node name="Dialogos" type="Node2D" parent="."]
+
+[node name="GatilhoDialogo_2" parent="Dialogos" instance=ExtResource("2")]
+position = Vector2(200, 1360)
+
+[node name="Limites" type="StaticBody2D" parent="."]
+
+[node name="Esquerda" type="CollisionShape2D" parent="Limites"]
+position = Vector2(-20, 500)
+shape = SubResource("R7")
+
+[node name="Direita" type="CollisionShape2D" parent="Limites"]
+position = Vector2(5320, 500)
+shape = SubResource("R8")
+
+[node name="LevelEnd" type="AnimatedSprite2D" parent="."]
+position = Vector2(4800, 1360)
+sprite_frames = ExtResource("31")
+animation = &"flag"
+autoplay = "flag"
+centered = false
+offset = Vector2(-14, -119)
+
+[node name="Character1" parent="." instance=ExtResource("32")]
+position = Vector2(200, 1358)
+
+[node name="Character2" parent="." instance=ExtResource("33")]
+position = Vector2(70, 1358)
+
+[node name="Character3" parent="." instance=ExtResource("34")]
+position = Vector2(300, 1358)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+
+[node name="Particulas" type="CPUParticles2D" parent="Camera2D"]
+z_index = 7
+amount = 26
+lifetime = 9.0
+preprocess = 9.0
+emission_shape = 3
+emission_rect_extents = Vector2(760, 380)
+direction = Vector2(-1, 0.35)
+spread = 25.0
+gravity = Vector2(0, 5)
+initial_velocity_min = 14.0
+initial_velocity_max = 38.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(1, 0.96, 0.7, 0.5)
+

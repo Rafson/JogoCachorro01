@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://assets/fase2/caixa_movel.png" id="1"]
+[ext_resource type="Script" path="res://scripts/moving_platform.gd" id="2"]
+
+[sub_resource type="RectangleShape2D" id="F"]
+size = Vector2(100, 90)
+
+[node name="CaixaMovel" type="CharacterBody2D" groups=["pedras"]]
+z_index = 1
+script = ExtResource("2")
+push_speed = 130.0
+leve = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(50, 45)
+shape = SubResource("F")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, 0)
+texture = ExtResource("1")
+centered = false
+
